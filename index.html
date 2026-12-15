@@ -76,7 +76,7 @@
   .case-step h4 { margin: 0 0 .55rem; font-size: 1.075rem; }
   .case-step:hover { border-color: var(--brand); box-shadow: 0 0 1rem var(--glow); }
   .site-footer { border-top: 1px solid var(--line); }
-  @media (max-width: 42rem) {
+  @media (max-width: 65rem) {
     #top { scroll-margin-top: 0; }
     .desktop-nav { display: none; }
     .mobile-nav { display: block; margin-inline-start: auto; position: relative; }
@@ -540,6 +540,59 @@
 }
 </style>
 <link rel="stylesheet" href="explorer.css?v=9">
+<style>
+:root{--deep:#091929;--pane:#10263a;--ink360:#f8f6ef;--sand:#e9c384;--soft360:#bccbd8;--rule360:#314659}
+.paper360{--deep:#f9f8f4;--pane:white;--ink360:#102537;--sand:#865615;--soft360:#405568;--rule360:#ced7da}
+.site-header,.mast360,#desk{background:var(--deep);color:var(--ink360);border-color:var(--rule360)}
+.site-header .brand,.site-header .desktop-nav a,.mast360 a,#desk a{color:var(--ink360)}
+.site-header .desktop-nav a:hover,.site-header .desktop-nav a:focus-visible{color:var(--deep);background:var(--ink360)}
+.site-header .header-row{gap:.5rem;flex-wrap:nowrap}
+.mode360{background:transparent;color:var(--ink360);font-size:1.45rem;border:1px solid var(--rule360);width:40px;height:40px;cursor:pointer;border-radius:50%}
+.lead360{display:grid;grid-template-columns:1.45fr 1fr;gap:4%;align-items:center;padding-block:clamp(2rem,5vw,5rem)}
+.mast360{background:radial-gradient(ellipse at 75% 80%,var(--pane),transparent 65%),var(--deep)}
+.over360,.cards360 small,.hero-feature .over360{letter-spacing:.12em;text-transform:uppercase;color:var(--sand);font:700 .74rem/1.6 var(--mono)}
+.lead360>div>.over360{font:700 clamp(1rem,1.6vw,1.35rem) system-ui;letter-spacing:.22em}
+.mast360 h1{font:500 clamp(3.4rem,7.6vw,6.6rem)/1.1 Georgia,serif;letter-spacing:-.06em;margin:.65rem 0 1rem;color:var(--ink360)}
+.mast360 em,.hero-feature>a,#desk a{color:var(--sand)}
+.areas360{font-weight:600;font-size:clamp(.96rem,1.28vw,1.1rem)}
+.bio360,.hero-feature p,.cards360 p,#journal details p,#desk .caption360{color:var(--soft360);margin-top:.45rem}
+.mast360 .actions{margin-top:1.7rem;gap:1rem;font-size:.92rem}
+.mast360 .button{background:transparent;border:1px solid var(--rule360);padding:.7rem 1rem;border-radius:.4rem}
+.mast360 .button:first-child{background:#efcf97;color:#152436}
+.mast360 .hero-feature,.cards360 article{display:block;background:var(--pane);border:1px solid var(--rule360);padding:clamp(1rem,2.2vw,1.85rem);border-radius:1rem;margin:0;box-shadow:none;color:var(--ink360)}
+.mast360 .hero-feature h2{font-size:1.6rem;margin:.35rem 0}
+.mast360 .research-preview{margin:.8rem 0;background:none;border:0;padding:0}
+.mast360 figcaption h3{display:none}
+.mast360 .peer-chart-row{color:var(--ink360);background:transparent}
+.mast360 .peer-chart-row[aria-pressed=true]{color:var(--sand);background:var(--deep)}
+.mast360 .peer-chart-insight{min-height:3em}
+#desk{width:100%;padding:2.3rem max(1rem,(100% - 70rem)/2) 3.5rem;border-top:1px solid var(--rule360)}
+.line360{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+#desk h2,#desk h3{font:500 clamp(1.95rem,3.4vw,3rem)/1.2 Georgia,serif;letter-spacing:-.025em;margin:.3rem 0;color:var(--ink360)}
+#desk h3{font-size:2rem;margin:.7rem 0}
+.cards360{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.35rem 0}
+.cards360 article{display:flex;flex-direction:column;transition:transform .25s}
+.cards360 small{font-size:.68rem;letter-spacing:.065em}
+.cards360 p,.strip360,#journal details,.mast360 article,.line360 a{font-size:.925rem}
+.cards360 p{margin-bottom:1.2rem}
+.cards360 a{margin-top:auto}
+.strip360,#journal details{padding:1rem 0;border-top:1px solid var(--rule360)}
+#desk .caption360{font-size:.82rem;margin:0}
+#journal{margin-top:3rem}
+#journal h2{margin-bottom:1.4rem}
+#journal summary{cursor:pointer;font-weight:700;font-size:1rem}
+#journal p{max-width:84ch}
+.calc360{display:flex;flex-wrap:wrap;gap:.75rem;border:1px solid #a5bdc4;border-radius:.6rem;margin:1rem 0;min-width:0;padding:1rem;color:#103347;background:#eef6f5}
+.calc360 select{display:block;font:inherit;padding:.45rem;background:white;color:#142b40;border-radius:.4rem}
+.calc360 output{flex-basis:100%;font-weight:800}
+#dcf-sample td.chosen360{background:#123f48;color:white;font-weight:bold}
+@media(max-width:65rem){.mode360{margin-left:auto}.site-header .mobile-nav{margin-left:0}.site-header .mobile-nav summary{background:var(--pane)}.site-header .mobile-nav summary span{background:var(--ink360)}.site-header .brand{font-size:.87rem}}
+@media(max-width:52rem){.lead360,.cards360{grid-template-columns:1fr;gap:1.5rem}.lead360>div{text-align:center}.lead360 .actions{justify-content:center;gap:.6rem}.mast360 .button{font-size:.85rem;padding:.65rem}.cards360{gap:.8rem}.mast360 h1{font-size:clamp(3rem,13vw,5.5rem)}}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){.cards360 article:hover{transform:translateY(-4px);border-color:var(--sand)}}
+@media(min-width:65.01rem) and (max-width:78rem){.site-header .desktop-nav a{font-size:.86rem;padding-inline:.36rem}}
+.mast360 a:focus-visible,#desk a:focus-visible,.mode360:focus-visible{outline:2px solid var(--sand);outline-offset:4px}
+
+</style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfilePage","name":"RAJESH GAUTOM | Finance 360°","url":"https://rajeshgautom.github.io","mainEntity":{"@type":"Person","name":"Rajesh Gautom","knowsAbout":["Equity research","Financial modelling","FP&A"]},"hasPart":{"@type":"WebPageElement","name":"Equity Research Explorer","url":"https://rajeshgautom.github.io#research-watchlist"}}
 </script>
@@ -549,64 +602,27 @@
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="#top"><img class="brand-mark name-portrait" src="./rajesh-gautom-headshot.webp" alt="" width="40" height="40">RAJESH GAUTOM</a>
-    <nav class="desktop-nav" aria-label="Main navigation">
-      <a href="#wipro-project">Wipro case study</a>
-      <a href="#roles">Explore roles</a>
-        <a href="#notes">Finance Notes</a>
-        <a href="#research-watchlist">Equity Research Explorer</a>
-      <a href="#about">About</a>
-      <a href="#contact">CV &amp; Contact</a>
-    </nav>
-    <details class="mobile-nav">
+    <nav class="desktop-nav" aria-label="Main navigation"><a href="#desk">Research Desk</a><a href="#samples-title">Models</a><a href="#research-watchlist">Explorer</a><a href="#journal">Journal</a><a href="#notes">Notes</a><a href="#about">Education</a><a href="#reading-list">Books</a><a href="#contact">CV &amp; Contact</a></nav>
+    <button class="mode360" id="mode360" type="button" aria-label="Light theme" aria-pressed="false" title="Switch theme">☼</button><details class="mobile-nav">
       <summary aria-label="Navigation menu"><span></span><span></span><span></span></summary>
-      <nav aria-label="Mobile navigation">
-        <a href="#wipro-project">Wipro case study</a>
-        <a href="#roles">Explore roles</a>
-        <a href="#notes">Finance Notes</a>
-        <a href="#research-watchlist">Equity Research Explorer</a>
-      <a href="#about">About</a>
-      <a href="#contact">CV &amp; Contact</a>
-      </nav>
+      <nav aria-label="Mobile navigation"><a href="#desk">Research Desk</a><a href="#samples-title">Models</a><a href="#research-watchlist">Explorer</a><a href="#journal">Journal</a><a href="#notes">Notes</a><a href="#about">Education</a><a href="#reading-list">Books</a><a href="#contact">CV &amp; Contact</a></nav>
     </details>
   </div>
 </header>
 <main id="main" tabindex="-1">
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap hero-copy">
-      <p class="eyebrow">RAJESH GAUTOM</p>
-      <h1 id="hero-title" aria-label="RAJESH GAUTOM | Equity Research Analyst">Equity Research Analyst</h1>
-      <p class="lede editorial-accent">Equity Research · Financial Modelling · Valuation · FP&amp;A · Corporate Finance · Investment Analysis</p>
-      <div class="actions hero-actions">
-        <a class="button button-primary" href="./Rajesh-Gautom-Master-CV.pdf" download>Download Master CV</a>
-        <a class="button hero-secondary" href="#quick-samples-title">View Work Samples</a>
-        <a class="button hero-secondary" href="#contact">Contact</a>
-      </div>
-      <section class="quick-samples" aria-labelledby="quick-samples-title">
-        <h2 id="quick-samples-title">Featured work samples</h2>
-        <p><a href="#roles">Explore roles and download tailored CVs</a></p>
-        <div class="quick-sample-grid">
-          <article><h3>FP&amp;A</h3><p>Analysed a ₹7 lakh budget variance and built a next-quarter forecast for an illustrative case.</p><a href="#fpa-sample">View FP&amp;A case</a></article>
-          <article><h3>Valuation</h3><p>Modeled Infosys cash flows and tested how discount-rate and growth assumptions affect the result.</p><a href="#dcf-sample">View Infosys DCF</a></article>
-          <article><h3>Equity Research</h3><p>Wipro had the lowest sales CAGR among four peers but collected receivables fastest.</p><a href="./wipro-brief.html">Read Wipro research brief</a></article>
-        </div>
-      </section>
-      <section class="professional-summary" id="professional-summary" aria-labelledby="summary-title">
-        <figure class="summary-portrait">
-          <img src="./rajesh-gautom-summary-full-length.png" alt="Full-length portrait of Rajesh Gautom holding a microphone against financial charts" width="1024" height="1536">
-        </figure>
-        <div class="summary-copy">
-          <h2 id="summary-title">Professional Summary</h2>
-          <p>I’m pursuing an MBA in International Finance (Integrated with ACCA) at Vivekananda Global University, with a BBA in Finance from GLA University. I use Excel modelling, financial statement analysis and peer benchmarking to evaluate business performance and investment decisions. I’m seeking entry-level FP&amp;A and valuation roles, with interests in equity research and corporate finance.</p>
-        </div>
-      </section>
-      <p class="lede">I use financial statements, peer comparisons and Excel models to understand how businesses perform.</p>
-    </div>
-    <article class="wrap hero-feature" aria-labelledby="hero-feature-title">
-      <div class="feature-copy">
-        <p class="eyebrow">Featured BBA research project</p>
-        <h2 id="hero-feature-title">Wipro Peer Analysis</h2>
-        <p>Ten years of financial analysis across four Indian IT services companies.</p>
-        <figure class="research-preview" aria-labelledby="preview-title">
+  <section class="mast360" aria-labelledby="hero-title">
+<div class="wrap lead360">
+<div>
+<p class="over360">RAJESH GAUTOM</p>
+<h1 id="hero-title" aria-label="RAJESH GAUTOM | Finance 360°">Finance <em>360°</em></h1>
+<p class="areas360">Equity Research · Financial Modelling · Valuation · FP&amp;A</p>
+<p class="bio360">MBA in International Finance · Bengaluru, India</p>
+<div class="actions"><a class="button" href="#desk">View Research ↓</a><a class="button" href="./Rajesh-Gautom-Master-CV.pdf" download>Download CV</a><a href="#contact">Contact Me</a></div>
+</div>
+<article class="hero-feature" aria-labelledby="hero-feature-title">
+<p class="over360">IT services · BBA project</p>
+<h2 id="hero-feature-title">Wipro vs. peers</h2>
+<figure class="research-preview" aria-labelledby="preview-title">
 <figcaption><h3 id="preview-title">Sales growth at a glance</h3><p class="editorial-accent">Sales CAGR · FY2017–FY2026</p></figcaption>
 <div class="peer-chart">
 <button type="button" class="peer-chart-row" data-company="Wipro" data-value="5.9" style="--bar:49.17%" aria-pressed="true"><span>Wipro</span><span class="peer-chart-bar" aria-hidden="true"></span><strong>5.9%</strong></button>
@@ -616,20 +632,23 @@
 </div>
 <p class="peer-chart-insight" aria-live="polite">Wipro grew 5.9% annually, the lowest sales CAGR among the four companies studied.</p>
 </figure>
-        <ul class="research-takeaways">
-<li><strong>Scope.</strong> Four IT services companies across ten fiscal years.</li>
-<li><strong>Finding.</strong> Wipro had the lowest sales CAGR (5.9%) and collected receivables fastest.</li>
-<li><strong>Implication.</strong> Faster collections can support working capital even when sales growth trails peers.</li>
-</ul>
-      </div>
-      <div class="feature-peers">
-        <p>Companies compared</p>
-        <ul class="peer-list">
-          <li><span class="company-logo"><img src="wipro.svg" alt="" width="96" height="36"></span><span>Wipro</span></li><li><span class="company-logo"><img src="infosys.svg" alt="" width="96" height="36"></span><span>Infosys</span></li><li><span class="company-logo"><img src="tcs.svg" alt="" width="96" height="36"></span><span>TCS</span></li><li><span class="company-logo"><img src="hcltech.svg" alt="" width="96" height="36"></span><span>HCLTech</span></li>
-        </ul>
-      </div>
-    </article>
-  </section>
+<a href="./wipro-brief.html">Read Wipro research brief ↗</a></article>
+</div></section>
+<section id="desk" class="wrap desk360" aria-labelledby="quick-samples-title">
+<div class="line360"><div><p class="over360">Featured work samples</p><h2 id="quick-samples-title">Research Desk</h2></div><a href="#research-watchlist">Company &amp; sector explorer →</a></div>
+<div class="cards360">
+<article><small>IT services · Completed</small><h3>Wipro</h3><b>Equity research</b><p>Sales grew 5.9% a year, slowest among four peers. Wipro also collected receivables fastest. What did that mean for working capital?</p><a href="#wipro-project">View peer analysis →</a></article>
+<article><small>IT services · Completed</small><h3>Infosys</h3><b>DCF valuation</b><p>How much does a one-point change in the discount rate affect the present value of five years of cash flows and the terminal value?</p><a href="#dcf-sample">View Infosys DCF →</a></article>
+<article><small>Paints &amp; coatings · In progress</small><h3>Asian Paints</h3><b>Distribution &amp; competitive advantage</b><p>Can a wider dealer network help protect margins? I’m looking for evidence in the annual report before drawing a conclusion.</p><a href="#journal">See research questions →</a></article>
+</div>
+<div class="line360 strip360"><p><strong>FP&amp;A practice case</strong> · Explaining a ₹7 lakh operating profit shortfall</p><a href="#fpa-sample">View FP&amp;A case →</a></div>
+<p class="caption360">Completed means the listed project is finished. The Explorer also includes companies saved for future study.</p>
+<section id="journal"><p class="over360">Research journal</p><h2>Questions behind the numbers</h2>
+<details open><summary>Asian Paints · Testing a distribution advantage</summary><p><strong>Working hypothesis.</strong> If dealers can replenish stock faster, they may need less inventory and have fewer missed sales. I’ll compare dealer reach, inventory days and margins with peers. Rising discounts or slower collections could weaken the case.</p><p><strong>Next step.</strong> Check how the annual report defines an active dealer and whether the definition changed across years.</p></details>
+<details><summary>Wipro · Research method and interpretation</summary><p>My final-year BBA project compared consolidated results from FY2017 to FY2026. I calculated sales growth over nine annual intervals, then reviewed margins and collection periods. Faster collections can free up cash. To test that interpretation, I would compare cash from operations with earnings over several years.</p><a href="#wipro-project">Review sources and limitations →</a></details>
+<details><summary>Market commentary · Why discount rates matter</summary><p>In the Infosys model, holding terminal growth at 2.5% and moving the discount rate from 11% to 12% reduces present value by about 10.7%. A lower valuation can reflect a change in the return investors require even when projected cash flows stay the same.</p><a href="#dcf-sample">Test the assumptions →</a></details>
+</section>
+</section>
 <section class="wrap about" id="roles" aria-labelledby="roles-title"><h2 id="roles-title">Explore by role</h2><div class="square-slider">
 <div id="role-cards" class="square-track" data-axis="horizontal" tabindex="0" aria-label="Role cards"><article class="role-card"><svg class="role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 16v-4m5 4V8m5 8V5"/></svg><h3>FP&amp;A Analyst</h3><p>Projected cash flows and an investment decision at a 10% hurdle rate.</p><p class="role-planned">Explore a sample budget variance analysis and next-quarter forecast.</p><div class="role-actions"><a href="#fpa-sample">View work sample</a><a href="./cvs-fpa.pdf" download aria-label="Download FP&amp;A Analyst CV">Download CV</a></div></article><article class="role-card"><svg class="role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17h-5V4h11v5m-8 0h4m-4 4h2m11 7-3-3m1-3a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg><h3>Valuation Analyst</h3><p>Peer benchmarking across four IT services companies and discounted cash-flow analysis for an equipment investment.</p><p class="role-planned">Explore an Infosys DCF with an annual-report source and a valuation sensitivity table.</p><div class="role-actions"><a href="#dcf-sample">View work sample</a><a href="./cvs-valuation.pdf" download aria-label="Download Valuation Analyst CV">Download CV</a></div></article><article class="role-card"><svg class="role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 14h18M9 9v11m6-11v11"/></svg><h3>Financial Modelling Analyst</h3><p>Excel cash-flow projections, discounting assumptions, and NPV and IRR cross-checks.</p><div class="role-actions"><a href="#excel-model">View project</a><a href="./cvs-modelling.pdf" download aria-label="Download Financial Modelling Analyst CV">Download CV</a></div></article><article class="role-card"><svg class="role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8h14v13M3 8l9-5 9 5H3m5 3v7m4-7v7m4-7v7"/></svg><h3>Corporate Financial Analyst</h3><p>Investment appraisal case with $30,733 NPV and 16% IRR at a 10% required return.</p><div class="role-actions"><a href="#excel-model">View project</a><a href="./cvs-corporate.pdf" download aria-label="Download Corporate Financial Analyst CV">Download CV</a></div></article><article class="role-card"><svg class="role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M6 16l5-5 3 3 6-7m-5 0h5v5"/></svg><h3>Equity Research Analyst</h3><p>Wipro peer analysis covering growth, profitability and operating efficiency.</p><div class="role-actions"><a href="#wipro-project">View project</a><a href="./cvs-equity.pdf" download aria-label="Download Equity Research Analyst CV">Download CV</a></div></article></div>
 <div class="square-controls semester-controls" hidden>
@@ -640,7 +659,7 @@
 </div>
 </section>
 <section class="wrap about" aria-labelledby="samples-title">
-<h2 id="samples-title">Finance work samples</h2>
+<h2 id="samples-title">Valuation &amp; financial models</h2>
 <div class="sample-grid">
 <article class="case-step" id="fpa-sample">
 <h3>FP&amp;A · Budget vs. actual</h3>
@@ -658,6 +677,10 @@
 <h3>Infosys · Discounted cash flow</h3>
 <p>Educational valuation as of the end of FY2026. Infosys reported FY2026 free cash flow of ₹33,097 crore. <a href="https://www.infosys.com/investors/reports-filings/annual-report/annual/documents/infosys-ar-26.pdf">Infosys FY2026 annual report</a></p>
 <p><strong>Model assumptions.</strong> Reported free cash flow is used as a simplified cash-flow proxy. The model assumes 6% annual growth for five years, year-end discounting, and a perpetual-growth terminal value.</p>
+<fieldset class="calc360"><legend>Test a valuation scenario</legend>
+<label>Discount rate <select id="rate360"><option>10%</option><option selected>11%</option><option>12%</option></select></label>
+<label>Terminal growth <select id="growth360"><option>2.0%</option><option selected>2.5%</option><option>3.0%</option></select></label>
+<output id="value360" aria-live="polite"></output></fieldset>
 <div class="table-scroll" role="region" aria-label="Infosys sensitivity table" tabindex="0"><table><caption>Present value of modeled cash flows (₹ crore)</caption><thead><tr><th scope="col">Discount rate</th><th scope="col">2.0% growth</th><th scope="col">2.5% growth</th><th scope="col">3.0% growth</th></tr></thead><tbody><tr><th scope="row">10%</th><td>498,926</td><td>524,136</td><td>552,947</td></tr><tr><th scope="row">11%</th><td>442,314</td><td>461,383</td><td>482,836</td></tr><tr><th scope="row">12%</th><td>397,061</td><td>411,876</td><td>428,336</td></tr></tbody></table></div>
 <p><strong>Base case.</strong> An 11% discount rate and 2.5% perpetual growth give ₹461,383 crore. The model does not adjust for net debt or non-operating assets and does not calculate a per-share target.</p>
 <a class="button button-primary" href="./Infosys-DCF.xlsx" download>Download Infosys DCF workbook</a>
@@ -712,7 +735,7 @@
         </ul>
       </div>
       <p class="field-note"><strong>Project and AI disclosure.</strong> An individual BBA project at GLA University, completed with substantial AI assistance under the guidance of Dr. Sabara Ahmed. The accompanying Excel workbook was generated entirely with AI. I personally reviewed and checked the work, including the workbook calculations and how they support the reported findings. My mentor reviewed the project, and I passed the university’s mock assessment. I am prepared to explain and defend the project’s methodology, calculations, and conclusions in an interview.</p>
-      <div class="case-step request-files">
+      <div class="case-step request-files" id="request-project">
         <h4>Request the report and workbook</h4>
         <p><a href="./wipro-brief.html">Read the one-page Wipro research brief</a></p>
         <p>Select the report, Excel workbook, or both. Google sign-in is required. I review requests before sharing files.</p>
@@ -763,9 +786,9 @@
 <div id="bookshelf"><h2>The Finance Bookshelf</h2><p>Eight original finance study guides. Enable JavaScript to open the reader.</p></div>
 </section>
 <section class="wrap about" id="about" aria-labelledby="about-title">
-<h2 id="about-title">About me</h2>
-<p class="about-intro">I’m pursuing an MBA in International Finance at Vivekananda Global University with interests in financial planning, modelling, valuation, corporate finance and equity research. My academic work includes benchmarking listed companies and using Excel to evaluate investment decisions.</p>
-<p class="recruiter-phone"><a href="tel:+919101308276">Call Rajesh: +91 91013 08276</a></p>
+<h2 id="about-title">Education &amp; skills</h2>
+<p class="about-intro" id="professional-summary">I’m pursuing an MBA in International Finance at Vivekananda Global University. For my BBA project at GLA University, I compared Wipro with three IT services peers. I’m based in Bengaluru and available immediately for entry-level roles in equity research, valuation, FP&amp;A and corporate finance.</p>
+
 <div class="profile-grid">
 <article>
 <h3>Education</h3>
@@ -781,11 +804,11 @@
 </dl>
 </article>
 <article>
-<h3>Skills</h3>
+<h3>Skills in practice</h3>
 <dl>
-<dt>Financial analysis</dt><dd>Financial statements, peer benchmarking, ratio analysis and trend analysis</dd>
-<dt>Valuation &amp; modelling</dt><dd>Comparable company valuation, DCF, three-statement modelling and capital budgeting</dd>
-<dt>Tools</dt><dd>Excel (PivotTables, XLOOKUP, SUMIFS) and Power BI</dd>
+<dt>Financial analysis</dt><dd>Financial statements, peer benchmarking, ratio analysis and trend analysis · <a href="#wipro-project">Wipro study</a></dd>
+<dt>Valuation &amp; modelling</dt><dd>Comparable company valuation, DCF, three-statement modelling and capital budgeting · <a href="#dcf-sample">Infosys model</a></dd>
+<dt>Tools</dt><dd>Excel (PivotTables, XLOOKUP, SUMIFS) and Power BI · <a href="#fpa-sample">Excel forecast</a></dd>
 </dl>
 </article>
 </div>
@@ -978,21 +1001,15 @@
         <p><a href="https://rajeshgautom.github.io">rajeshgautom.github.io</a></p>
       </div>
       <div class="footer-social" aria-labelledby="social-title">
-        <h2 id="social-title">Find me online</h2>
-        <p class="recruiter-phone"><a href="tel:+919101308276">Call Rajesh: +91 91013 08276</a></p>
+        <h2 id="social-title">CV &amp; Contact</h2>
+        <p><a href="./Rajesh-Gautom-Master-CV.pdf" download>Download CV</a> · <a href="#roles">Role-specific CVs</a> · <a href="#request-project">Request Wipro files</a></p><p class="recruiter-phone"><a href="tel:+919101308276">Call Rajesh: +91 91013 08276</a></p>
         <div class="social-grid">
           <a class="social-link social-email" href="mailto:goutamrajesh12345@gmail.com"><span class="social-glyph"><svg class="icon-email" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span><span>Email</span></a>
           <a class="social-link social-linkedin" href="https://in.linkedin.com/in/rajesh-gautom"><span class="social-glyph"><svg class="icon-linkedin" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 2h-17A1.5 1.5 0 0 0 2 3.5v17A1.5 1.5 0 0 0 3.5 22h17a1.5 1.5 0 0 0 1.5-1.5v-17A1.5 1.5 0 0 0 20.5 2ZM8 19H5V9h3v10ZM6.5 7.8a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5ZM19 19h-3v-5.1c0-1.2-.4-2-1.5-2-1.2 0-1.7.8-1.7 2V19h-3V9h2.9v1.4c.5-.8 1.4-1.6 2.9-1.6 2.2 0 3.4 1.3 3.4 4V19Z"/></svg></span><span>LinkedIn</span></a>
           <a class="social-link social-instagram" href="https://www.instagram.com/rajesh_atry/"><span class="social-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.75" r="1" fill="currentColor" stroke="none"/></svg></span><span>Instagram</span></a>
         </div>
       </div>
-      <div class="footer-speaking">
-        <figure class="summary-portrait"><img src="./rajesh-gautom-summary-full-length.png" alt="Full-length AI-generated portrait of Rajesh Gautom holding a microphone against financial charts" loading="lazy" width="1024" height="1536"><figcaption>AI-generated speaking portrait</figcaption></figure>
-        <aside class="speaking-callout" aria-label="My approach to financial communication">
-          <p><strong><em>As a Finance Analyst, I believe clear communication is just as important as the numbers. This portrait represents my commitment to effectively presenting financial insights and driving strategic discussions.</em></strong></p>
-        </aside>
       </div>
-    </div>
     <nav class="footer-links" aria-label="Portfolio footer">
       <div>
         <h2>Research &amp; learning</h2>
@@ -1019,7 +1036,7 @@
 </footer>
 <script>
 const mobileMenu = document.querySelector('.mobile-nav');
-const mobileViewport = window.matchMedia('(max-width: 42rem)');
+const mobileViewport = window.matchMedia('(max-width: 65rem)');
 const menuButton = mobileMenu.querySelector('summary');
 let scrollIdleTimer;
 
@@ -1173,4 +1190,25 @@ for (const slider of document.querySelectorAll('.square-slider')) {
 <script src="explorer.js?v=9"></script>
 <script src="study-books.js?v=2"></script>
 <script src="bookshelf.js?v=6"></script>
+<script>
+(()=>{
+ const theme=document.getElementById('mode360');
+ function setMode(light){
+  document.documentElement.classList.toggle('paper360',light);
+  theme.setAttribute('aria-pressed',String(light));theme.textContent=light?'☾':'☼';
+  theme.title=light?'Use dark header and research desk':'Use light header and research desk';
+ }
+ try{setMode(localStorage.getItem('rg360-theme')==='light')}catch{}
+ theme.onclick=()=>{const light=theme.getAttribute('aria-pressed')!=='true';setMode(light);try{localStorage.setItem('rg360-theme',light?'light':'dark')}catch{}};
+ const rate=document.getElementById('rate360'),growth=document.getElementById('growth360'),rows=document.querySelectorAll('#dcf-sample tbody tr');
+ function calculate(){
+  const cell=rows[rate.selectedIndex].cells[growth.selectedIndex+1];
+  const value=Number(cell.textContent.replaceAll(',',''));
+  const change=(value/461383-1)*100;
+  rows.forEach(row=>row.querySelectorAll('td').forEach(td=>td.classList.toggle('chosen360',td===cell)));
+  document.getElementById('value360').textContent='₹'+cell.textContent+' crore · '+(change===0?'Base case':(change>0?'+':'')+change.toFixed(1)+'% vs. base');
+ }
+ rate.onchange=growth.onchange=calculate;calculate();
+})();
+</script>
 </body></html>
