@@ -884,7 +884,7 @@ body:has(dialog[open],input:focus,textarea:focus) .dock{display:none}
 
 
 <section class="wrap" id="reading-list" aria-label="Digital Finance Library" style="scroll-margin-top:6rem;margin-block:3rem">
-<div id="bookshelf"><h2>The Private Finance Library</h2><p>24 original finance study guides. Enable JavaScript to open the reader.</p></div>
+<div id="bookshelf"><h2>The Private Finance Library</h2><p>24 finance guides with 500 lessons and 24 company cases. Enable JavaScript to open the reader.</p></div>
 </section>
 <section class="wrap about" id="about" aria-labelledby="about-title">
 <h2 id="about-title">Education &amp; skills</h2>
@@ -1289,9 +1289,9 @@ for (const slider of document.querySelectorAll('.square-slider')) {
 <script src="explorer-data.js?v=4"></script>
 <script src="directory.js"></script>
 <script src="explorer.js?v=9"></script>
-<script src="study-books.js?v=2"></script>
-<script src="library-cases.js?v=1"></script>
-<script src="bookshelf.js?v=24"></script>
+<script src="finance-lessons.js?v=28"></script>
+
+<script src="finance-reader.js?v=28"></script>
 <script>
 (()=>{
  const theme=document.getElementById('mode360');
@@ -1353,7 +1353,7 @@ function extended(){
  const q=search.value.trim().toLowerCase();if(!q)return;
  const add=(label,url,action)=>{let a=document.createElement('a');a.className='result27';a.textContent=label;a.href=url;box.querySelector('nav').append(a);box.querySelector('p').hidden=true;if(action)a.onclick=()=>requestAnimationFrame(action)};
  function fill(input,v){if(input){input.value=v;input.dispatchEvent(new Event('input'));input.scrollIntoView({block:'center'})}}
- for(const b of (window.financeGuides||[]).filter(b=>(b.t+' '+b.au).toLowerCase().includes(q)).slice(0,4))
+ for(const b of (window.financeGuides||[]).filter(b=>(b.t+' '+b.au+' '+b.co+' '+b.rows.map(r=>r[0]).join(' ')).toLowerCase().includes(q)).slice(0,4))
  add('Book · '+b.t,'#reading-list',()=>{const root=document.querySelector('#bookshelf').shadowRoot;root?.querySelector('.tabs button')?.click();fill(root?.querySelector('#search'),b.t)});
  for(const [symbol,name] of (window.marketDirectory||[]).filter(([s,n])=>(s+' '+n).toLowerCase().includes(q)).slice(0,4))
  add('Company · '+name,'#research-watchlist',()=>{document.querySelector('[data-view="directory"]').click();document.querySelector('#dir-reset').click();fill(document.querySelector('#dir-search'),symbol)});
