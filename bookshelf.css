@@ -187,3 +187,45 @@ aside,#notes{z-index:6}
 #paper .page-arrow:enabled{cursor:grab}
 #paper.dragging,#paper.dragging *{cursor:grabbing;user-select:none;-webkit-user-select:none}
 #paper .text img{-webkit-user-drag:none}
+/* Finance 360 · Reading room */
+:host{color:#15243b;background:#faf7ef;border:1px solid #ba9b653b;box-shadow:0 18px 55px #0514251a;color-scheme:light}
+header{background:radial-gradient(ellipse at 80% 58%,#273f59,transparent 44%),linear-gradient(135deg,#101f33,#081221)}
+nav{letter-spacing:2px;font-size:15px;border-color:#ebca9040}
+header p{color:#dae0ea;line-height:1.65}
+header .title{letter-spacing:-.04em;line-height:1.02}
+.gold{background:linear-gradient(105deg,#edc88a,#ffe3b2);color:#0f2037}
+.art{position:relative;height:262px;isolation:isolate;background:none;border:none;perspective:900px}
+.art:before{content:"";position:absolute;left:-4%;right:-4%;bottom:-9px;height:14px;background:linear-gradient(#977247,#3e2d22 24%,#261e19 85%,#bd9660);box-shadow:0 12px 12px #020916a1;transform:skewX(-22deg)}
+.volume{background:linear-gradient(90deg,#0006,#fff2 3%,#0004 6%,transparent 8%,#fff1 78%,#0002),repeating-linear-gradient(45deg,#fff0 0 2px,#ffffff09 2px 3px),var(--hide);border-radius:5px 2px 2px 5px;display:block;position:relative;box-shadow:inset 0 1px 2px #fff4,inset -2px -2px 2px #080c165e,5px 7px 12px #0005;color:#f8db9e;height:100%;aspect-ratio:.69;padding:.62em .48em .56em .93em;transform:rotateY(-14deg);font:15px Georgia;transition:transform .45s ease}
+.volume:after{content:"";position:absolute;left:100%;top:1%;width:5%;height:98%;background:repeating-linear-gradient(90deg,#e1caa4,#fcf3d8 2px);transform:skewY(28deg);border-right:2px solid var(--hide)}
+.volume .face{height:100%;border:1px solid #dbb97587;outline:1px solid #dbb97552;outline-offset:3px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;padding:4%;gap:.3em}
+.volume strong{color:#fff2d3;font-weight:normal;line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}
+.volume i{font:600 .49em system-ui;letter-spacing:.13em}
+.volume svg{width:80%;max-height:24%}
+.art .volume:first-child{height:86%;transform:rotateY(-24deg) rotateZ(-7deg) translateY(-4%);font-size:16px}
+.art .volume+.volume{margin-left:-13%;font-size:19px}
+.row{padding-bottom:16px}
+#search{font:16px system-ui;width:min(100%,345px);padding:12px 16px;border:1px solid #bfb9ae;background:#fffdf9;color:#172842;border-radius:8px}
+.tabs{justify-content:flex-start;border-bottom:1px solid #d9cdbb;padding-bottom:12px}
+.tabs button{color:#384656}
+.tabs [aria-pressed=true]{background:#142842;color:#ffedcc}
+#count{margin:16px 0;color:#586172;font-size:13px}
+.item{position:relative;min-width:0}
+.card{width:100%;height:100%;color:#12233b;overflow-wrap:anywhere}
+.card:hover{filter:none;text-decoration:none}
+.item .card .cover{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#fffdf6,#e5dac7);perspective:720px;border-bottom:5px ridge #bba481;box-shadow:inset 0 -13px 20px -17px #443322}
+.cover .volume{height:82%;font-size:13px}
+.card:is(:hover,:focus-visible) .volume{transform:translateY(-4px) rotateY(0)}
+.card .by{color:#515b67;font-size:13px}
+.card .status{font-size:12px;color:#775022!important}
+.card .meter{height:3px;margin-top:10px;background:linear-gradient(90deg,#966726 var(--pct),#e5dccc var(--pct))}
+.fav{position:absolute;right:4px;top:4px;background:#fffdf5e8;border-radius:50%;font-size:21px;line-height:36px;padding:0;width:36px;color:#64471e}
+.fav[aria-pressed=true]{color:#ffe0a2;background:#172c41}
+#more{margin:26px auto 0}#more:not([hidden]){display:block}
+#journey{background:#efe9db;overflow-wrap:anywhere}#journey .noteLink{padding-left:14px;font-weight:400}
+dialog{--desk:#101d30}dialog.dark{color-scheme:dark}
+@media(max-width:1020px){.art{height:210px}.art .volume:first-child,.art .volume+.volume{font-size:14px}.cover .volume{height:75%;font-size:12px}}
+@media(max-width:730px){.art{height:164px}.art .volume:first-child,.art .volume+.volume{font-size:11px}}
+@media(max-width:620px){nav{font-size:13px}header .title{font-size:clamp(33px,9vw,46px)}.row h3,#journey h3{font-size:28px}.card b{font-size:17px}.cover .volume{font-size:10px;height:78%}.fav{font-size:18px;width:32px;line-height:32px;right:0;top:0}.card .by,.card .status{font-size:12px}#search{width:100%}.grid{gap:20px 10px}.card .eyebrow{letter-spacing:.45px}.actions button{flex-grow:1}}
+@media(max-width:365px){.cover .volume{height:68%;font-size:9px}.card b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.volume{transition:none}}

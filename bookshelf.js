@@ -2,14 +2,15 @@
  const books=window.financeGuides,host=document.getElementById('bookshelf');
  if(!host||!books)return;
  const root=host.attachShadow({mode:'open'}),$=s=>root.querySelector(s);
- root.innerHTML=`<link rel="stylesheet" href="bookshelf.css?v=6">
- <header><div class="wrap"><nav>RAJESH GAUTOM <small>Digital Finance Library</small></nav>
- <section><div><small>8 study guides &nbsp; / &nbsp; 48 practice questions</small><h2 class="title">The Finance <em>Bookshelf</em></h2>
- <p>Four books I recommend and four to explore. Open a cover to study a concept, solve a problem and test your reasoning.</p>
- <div class="actions"><button class="gold" id="resume"></button><button id="track" aria-expanded="false">My reading journey</button></div></div><div class="art" aria-hidden="true"></div></section></div></header>
+ root.innerHTML=`<link rel="stylesheet" href="bookshelf.css?v=24">
+ <header><div class="wrap"><nav>RAJESH GAUTOM <small>Finance 360° &nbsp; / &nbsp; Reading room</small></nav>
+ <section><div><small>24 study guides &nbsp; · &nbsp; 144 questions</small><h2 class="title">The Private<br>Finance <em>Library</em></h2>
+ <p>From Asian Paints’ dealer network to the value of Infosys. Read a short lesson, work through the numbers and test your reasoning.</p>
+ <div class="actions"><button class="gold" id="resume"></button><button id="track" aria-expanded="false">My reading desk</button></div></div><div class="art" aria-hidden="true"></div></section></div></header>
  <main><section id="journey" hidden></section>
- <div class="row"><h3>Reading list</h3><div class="tabs"><button>All 8</button><button>Recommended 4</button><button>To explore 4</button></div></div>
- <div class="grid"></div><footer>Original learning guides inspired by the books. Chapter order is our own. All case figures are hypothetical. <a href="https://opengameart.org/content/book-flip-sounds" target="_blank" rel="noopener">Page sounds by Voltiment555 · CC0 ↗</a></footer></main>
+ <div class="row"><h3>The collection</h3><input id="search" type="search" placeholder="Find a book, author or company" aria-label="Search titles, authors, topics and companies"></div>
+ <div class="tabs"><button>All guides</button><button>Recommended</button><button>Reading</button><button>Completed</button><button>★ Favourites</button></div>
+ <p id="count" role="status"></p><div class="grid"></div><button id="more" class="gold"></button><footer>Public collection of independent study guides. Chapter order is our own. All case figures are hypothetical. <a href="https://opengameart.org/content/book-flip-sounds" target="_blank" rel="noopener">Page sounds by Voltiment555 · CC0 ↗</a></footer></main>
  <dialog aria-label="Digital Finance Library reader">
  <div id="shell">
  <div class="bar"><button id="contents" aria-expanded="false">☰ Index</button><span id="short"></span><button id="sound"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="M16 9l6 6m0-6-6 6"/></svg></button><input type="range" id="volume" aria-label="Page sound volume" min="0" max="100" step="5"><button id="night">Dark</button><button id="full">Full screen</button><button id="exit" aria-label="Close reader">✕</button></div>
@@ -25,29 +26,53 @@
  function write(k,v){temp[k]=v;try{localStorage.setItem(prefix+k,JSON.stringify(v))}catch{ok=false}}
  const load=id=>read(id,{pos:0,seen:[],marks:[],notes:{},lit:[],answers:{}});
  const save=()=>write(i,state);
- const img=k=>'<img alt="" src="'+books[k].img+'">';
+ const colors=['#183355','#62402e','#234b46','#673346','#253250','#1e474e','#573149','#473e36']
+ const foil=k=>{
+  const x=books[k],num=String(k+1).padStart(2,'0')
+  return `<span class="volume" aria-hidden="true" style="--hide:${colors[k%8]}"><span class="face"><i>RG · ${num}</i><strong style="font-size:${x.t.length>42?'.75em':x.t.length>28?'.88em':'1.04em'}">${x.t}</strong><svg viewBox="0 0 100 45" fill="none" stroke="currentColor" stroke-width=".7">${Array.from({length:11},(_,j)=>`<ellipse cx="50" cy="22" rx="${16+k%5}" ry="${5+k%6}" transform="rotate(${j*16+k*9} 50 22)"/>`).join('')}</svg><i>STUDY GUIDE</i></span></span>`
+ }
  const tabs=[...root.querySelectorAll('.tabs button')];
  function control(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b}
+ const search=$('#search'),grid=$('.grid'),panel=$('#journey')
+ let limit=8
  function shelf(){
-  const last=read('last',1);
-  $('#resume').textContent=load(last).seen.length?'Continue · '+books[last].topic+' →':'Start with Wipro →';
+  const last=read('last',4),all=books.map((_,k)=>load(k)),q=search.value.toLowerCase().trim()
+  $('#resume').textContent=all[last].seen.length?'Resume · '+books[last].topic+' →':'Start with Asian Paints →';
   $('#resume').onclick=()=>open(last);
-  $('.art').innerHTML=img(last)+img(last===0?4:0);
+  $('.art').innerHTML=foil(last===9?10:9)+foil(last)
   tabs.forEach((b,k)=>b.setAttribute('aria-pressed',k===filter));
-  $('.grid').replaceChildren();
-  $('#journey').innerHTML='<h3>My reading journey</h3><p>Progress counts distinct pages opened. Notes, marks and answers stay in this browser only. Avoid sensitive information on shared devices.</p>';
-  if(!ok)$('#journey').append('Storage unavailable. Changes last for this session only.');
+  grid.replaceChildren()
+  const counts=all.reduce((v,s)=>[v[0]+s.seen.length,v[1]+Object.keys(s.answers).length,v[2]+s.marks.length,v[3]+Object.keys(s.notes).length],[0,0,0,0])
+  panel.innerHTML='<h3>My reading desk</h3><p>'+counts[0]+' pages opened · '+counts[1]+' quizzes attempted · '+counts[2]+' bookmarks · '+counts[3]+' notes</p><p>Progress counts pages opened. Reading data stays in this browser. Avoid sensitive notes on shared devices.</p>'
+  if(!ok)panel.append('Storage unavailable. Changes last for this session only.')
+  let total=0
   books.forEach((x,k)=>{
-   const s=load(k),pct=s.seen.length*5,go=()=>open(k),label=k<4?'Recommended':'To explore';
-   const row=control(x.t,go);
-   const stat=document.createElement('span');stat.textContent=pct+'% · '+s.marks.length+' bookmarks · '+Object.keys(s.answers).length+'/6 attempted';row.append(stat);$('#journey').append(row);
-   if(filter===1&&k>=4||filter===2&&k<4)return;
-   const card=control('',go);card.className='card';
-   card.innerHTML=`<span class="cover">${img(k)}</span><span class="eyebrow">${label}</span><b>${x.t}</b><span>${x.au}</span><span class="status">${pct?'Resume · '+pct+'%':'Read guide →'} &nbsp; · &nbsp; 20 pages</span>`;
-   $('.grid').append(card)
+   const s=all[k],pct=s.seen.length*5,go=()=>open(k),noteKeys=Object.keys(s.notes)
+   if(s.seen.length||s.fav){
+    const row=control(x.t,go),stat=document.createElement('span')
+    stat.textContent=(s.fav?'★ ':'')+(pct===100?'Completed':pct+'%')+' · '+noteKeys.length+' notes · '+Object.keys(s.answers).length+'/6 tried'
+    row.append(stat);panel.append(row)
+    for(const key of noteKeys){
+     const link=control('↳ Page '+(+key+1)+' · '+s.notes[key].slice(0,52),()=>{open(k);turn(+key,false,true);$('#note').click()})
+     link.className='noteLink';panel.append(link)
+    }
+   }
+   if(![true,k<4,pct>0&&pct<100,pct===100,s.fav][filter]||![x.t,x.au,x.co,x.topic,...x.rows.map(a=>a[0])].join(' ').toLowerCase().includes(q))return
+   if(++total>limit)return
+   const cell=document.createElement('div'),card=control('',go)
+   cell.className='item';card.className='card'
+   card.innerHTML=`<span class="cover">${foil(k)}</span><span class="eyebrow">${x.topic}</span><b>${x.t}</b><span class="by">${x.au}</span><span class="status">${pct?pct===100?'Completed':pct+'% opened':'Open guide'} · ${x.co} ↗</span><span class="meter" style="--pct:${pct}%"></span>`
+   const fav=control(s.fav?'★':'☆',()=>{const fresh=load(k);fresh.fav=!fresh.fav;write(k,fresh);shelf();(root.querySelector('#star'+k)||tabs[filter]).focus({preventScroll:true})})
+   fav.className='fav';fav.id='star'+k;fav.setAttribute('aria-label','Favourite '+x.t);fav.setAttribute('aria-pressed',!!s.fav)
+   cell.append(card,fav);grid.append(cell)
   })
+  $('#count').textContent=total?'Showing '+Math.min(total,limit)+' of '+total+' guides':q?'No matches. Try a company, author or shorter title.':['','No recommendations','Open a guide to begin.','Open all 20 pages to complete a guide.','Tap a star on any guide to save it here.'][filter]
+  $('#more').hidden=total<=limit
+  $('#more').textContent='Show '+Math.min(total-limit,8)+' more guides ↓'
  }
- tabs.forEach((b,k)=>b.onclick=()=>{filter=k;shelf()});
+ search.oninput=()=>{limit=8;shelf()}
+ $('#more').onclick=()=>{const first=limit;limit+=8;shelf();grid.children[first]?.querySelector('.card').focus()}
+ tabs.forEach((b,k)=>b.onclick=()=>{filter=k;limit=8;shelf()});
  $('#track').onclick=()=>{const j=$('#journey');j.hidden=!j.hidden;$('#track').setAttribute('aria-expanded',!j.hidden);if(!j.hidden)j.scrollIntoView({block:'nearest'})};
  function menu(on){if(on)$('#notes').hidden=true;side.hidden=!on;$('#contents').setAttribute('aria-expanded',on);if(on){index();side.scrollTop=0}}
  function index(){
@@ -283,11 +308,11 @@
   const j=Math.floor((n-1)/3),type=(n-1)%3;
   let content='';
   if(!n){
-   const ref=sources[[0,1,2,0,1,3,1,1][i]];
-   content=`<img class="mini" src="${book.img}" alt=""><small>Original study guide · ${book.level}</small><h2>${book.t}</h2><p>Book by ${book.au}</p><p>${book.why}</p><h3>What to practise</h3><ul>${book.tips.map(x=>'<li>'+x+'</li>').join('')}</ul><div class="case"><small>From books to business · ${book.co}</small><p>${book.ask}</p>${external('Open Research Explorer','#research-watchlist')}</div><p class="fine">6 short chapters · 6 solved examples · 6 MCQs. Allow about 15–25 minutes for this independent guide. Examples use invented numbers for practice. This is not the full book or an official NISM publication.</p>${external('Book details',book.url)}${external(...ref)}`
+   const ref=sources[[0,1,2,0,1,3,1,1,1,1,1,2,2,1,3,1,2,3,1,0,3,2,1,1][i]];
+   content=`${book.img?'<img class="mini" src="'+book.img+'" alt="">':''}<small>Original study guide · ${book.level}</small><h2>${book.t}</h2><p>Book by ${book.au}</p><p>${book.why}</p><h3>What to practise</h3><ul>${book.tips.map(x=>'<li>'+x+'</li>').join('')}</ul><div class="case"><small>Analyst’s Lens · ${book.co}</small><p>${book.ask}</p>${external('Open company explorer','#research-watchlist')}</div><p class="fine">6 short chapters · 6 solved examples · 6 MCQs. Allow about 15–25 minutes for this independent guide. Examples use invented numbers for practice. This is not the full book or an official NISM publication.</p>${external('Book details',book.url)}${external(...ref)}`
   }else if(n===19){
    const score=book.rows.filter((r,a)=>state.answers[a]===+r[7]).length;
-   content=`<small>Quick revision</small><h2>What do you remember?</h2><p>${score} correct · ${Object.keys(state.answers).length} of 6 attempted. Choose a topic to retry its question.</p><div id="review"></div><div class="case"><small>Apply it to ${book.co}</small><p>${book.ask}</p></div>`;
+   content=`<small>Quick revision</small><h2>What do you remember?</h2><p>${score} correct · ${Object.keys(state.answers).length} of 6 attempted. Choose a topic to retry its question.</p><div id="review"></div><div class="case"><small>Interview practice · ${book.co}</small><p>${book.ask}</p><p>${book.drill||'Give a 60-second answer.'} Name a metric, a source and one finding that would change your view.</p></div>`;
   }else{
    const [topic,concept,key,problem,answer,question,opts,correct,why]=book.rows[j];
    content=`<div class="chapter">${['Chapter '+['I','II','III','IV','V','VI'][j],'Worked example','Review question'][type]}</div><h2>${topic}</h2>`;
