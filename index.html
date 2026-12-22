@@ -650,23 +650,73 @@ main .button-primary,.footer-bottom{background:#10283b;color:white}
 .prep25 .wrap a:first-child{color:#f5d498;letter-spacing:.03em}.prep25 .wrap a:is(:hover,:focus-visible){background:#284661;text-decoration:underline}
 @media(max-width:990px){.prep25 .wrap{display:grid;grid-template-columns:repeat(3,1fr)}.prep25 .wrap a{justify-content:center;background:#19334d;text-align:center;font-size:12px}}
 @media(max-width:610px){.prep25 .wrap{grid-template-columns:1fr 1fr}.prep25 .wrap a{padding:9px 1px;font-size:clamp(11px,3.1vw,13px)}}
+</style><style>html{scroll-padding-top:78px}
+.site-header{backdrop-filter:blur(18px);background:color-mix(in srgb,var(--deep) 93%,transparent);z-index:100}
+.dock,#learn[hidden],#jump a[hidden]{display:none}
+.bar27,#learn{background:var(--deep);color:var(--ink360)}
+.bar27 .wrap,.bar27 nav,.intro27,.menu27 a{display:flex;align-items:center;justify-content:space-between}
+.bar27 .wrap{padding:14px 0;gap:4px}
+.bar27 nav{border:1px solid var(--rule360);border-radius:30px;padding:4px;background:var(--pane)}
+.bar27 a,.menu27 a,#resume27{font:600 14px/1.5 system-ui;color:var(--sand);text-decoration:none}
+.bar27 nav a{padding:8px 20px;border-radius:30px;color:var(--soft360)}
+.bar27 a[aria-current],#resume27{background:#f3d49c;color:#102436}
+.intro27{gap:5%;padding:clamp(24px,5vw,74px) 0;border-bottom:1px solid var(--rule360);margin-bottom:30px}
+.intro27>div:first-child{max-width:540px}
+#learn{background:radial-gradient(ellipse at 72% 55%,var(--pane),transparent 62%),var(--deep);padding-bottom:30px}
+#learn h1,#learn h2{font:normal clamp(44px,6vw,86px)/1.1 Georgia;letter-spacing:-.045em;color:inherit;margin:12px 0}
+#learn h2{font-size:32px;letter-spacing:-.025em}
+#learn p{color:var(--soft360);margin:0 0 20px;max-width:43ch}
+#learn h2+p{max-width:none}
+#learn em,.tag27{color:var(--sand)}
+.tag27{font:600 12px monospace;letter-spacing:1.6px}
+#resume27{display:inline-block;padding:14px 18px;border-radius:9px}
+.menu27{flex:1;min-width:34%;border:1px solid var(--rule360);border-radius:18px;padding:3px 24px;background:var(--pane)}
+.menu27 a{padding:17px 0;gap:20px;font:14px monospace}
+.menu27 strong{flex:1;font:500 19px Georgia;color:var(--ink360)}
+.menu27 a+a{border-top:1px solid var(--rule360)}
+#learn .prep25{background:none;border:0}
+#learn .prep25 .wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+#learn .prep25 a{border:1px solid var(--rule360);background:var(--pane);color:var(--ink360);text-align:center;padding:16px 4px;display:grid;place-items:center;height:100%}
+#learn .prep25 a:first-child{display:none}
+#learn a,.hero-feature,#desk article,.bar27 a{transition:transform .22s,border-color .22s,background .22s}
+@media(hover:hover){#learn a:hover,.hero-feature:hover,#desk article:hover{transform:translateY(-3px);border-color:var(--sand)}}
+@media(max-width:850px){
+.intro27{display:grid;gap:26px}.menu27{padding:0 16px}.menu27 a{padding:14px 0}
+#learn .prep25 .wrap{grid-template-columns:repeat(2,1fr)}#learn .prep25 a:last-child{grid-column:1/-1}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.dock{display:grid;position:fixed;bottom:0;left:0;right:0;background:var(--deep);border-top:1px solid var(--rule360);grid-template-columns:repeat(5,1fr);z-index:99;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.dock a{display:grid;justify-items:center;gap:4px;font:600 11px/1.3 system-ui;color:var(--soft360);text-decoration:none;padding:5px 0}
+.dock svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.dock a[aria-current]{color:var(--sand);background:var(--pane);border-radius:12px}
+body:has(dialog[open],input:focus,textarea:focus) .dock{display:none}
+.bar27 a{font-size:12px}.bar27 nav a{padding:8px 11px}.bar27 .wrap{padding:10px 0}}
+@media(max-width:389px){.bar27 .wrap>a{display:none}.bar27 nav{width:100%}.bar27 nav a{flex:1;text-align:center}}
+@media(prefers-reduced-motion:no-preference){#learn:not([hidden]),.mast360:not([hidden]){animation:rise27 .28s ease-out}@keyframes rise27{from{opacity:.5;transform:translateY(6px)}}}
+.mast360[hidden]{display:none!important}
+@media(max-width:520px){.bar27 .wrap>a{display:none}.bar27 nav{width:100%}.bar27 nav a{flex:1;text-align:center;white-space:nowrap;padding:8px 4px}}
 </style></head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="#top"><img class="brand-mark name-portrait" src="./rajesh-gautom-headshot.webp" alt="" width="40" height="40">RAJESH GAUTOM</a>
-    <nav class="desktop-nav" aria-label="Main navigation"><a href="#roles">For recruiters</a><a href="#desk">Research Desk</a><a href="#samples-title">Models</a><a href="#about">Profile</a><a href="#contact">Contact</a></nav>
-    <button id="jumpbtn" type="button" aria-haspopup="dialog">Jump to <span>⌕</span></button><button class="mode360" id="mode360" type="button" aria-label="Light theme" aria-pressed="false" title="Switch theme">☼</button><details class="mobile-nav">
+    <nav class="desktop-nav" aria-label="Main navigation"><a href="#top">Home</a><a href="#desk">Research</a><a href="#samples-title">Models</a><a href="#learn">Learning Hub</a><a href="#about">Profile</a></nav>
+    <button id="jumpbtn" type="button" aria-haspopup="dialog">Search <span>⌕</span></button><button class="mode360" id="mode360" type="button" aria-label="Light theme" aria-pressed="false" title="Switch theme">☼</button><details class="mobile-nav">
       <summary aria-label="Navigation menu"><span></span><span></span><span></span></summary>
-      <nav aria-label="Mobile navigation"><a href="interviews.html?v=2500">Interview booklets</a><a href="#roles">For recruiters</a><a href="#desk">Research Desk</a><a href="#samples-title">Models</a><a href="#about">Profile</a><a href="#contact">Contact</a><a href="#research-watchlist">Company explorer</a><a href="#journal">Research journal</a><a href="#reading-list">Finance books</a><a href="#notes">Finance notes</a></nav>
+      <nav aria-label="Mobile navigation"><a href="#learn">Learning Hub</a><a href="interviews.html?v=27">Interview booklets</a><a href="#roles">For recruiters</a><a href="#desk">Research Desk</a><a href="#samples-title">Models</a><a href="#about">Profile</a><a href="#contact">Contact</a><a href="#research-watchlist">Company explorer</a><a href="#journal">Research journal</a><a href="#reading-list">Finance books</a><a href="#notes">Finance notes</a></nav>
     </details>
   </div>
-</header>
-<dialog id="jump" aria-labelledby="jumptitle"><div class="line360"><h2 id="jumptitle">Find a section</h2><form method="dialog"><button aria-label="Close search">×</button></form></div>
-<input type="search" id="findsection" aria-label="Search portfolio sections" placeholder="Search projects, CVs, education…" autofocus>
-<nav aria-label="Portfolio directory"><a href="interviews.html?v=2500">Interview booklets <span>↗</span></a><a href="#roles">Role-specific CVs <span>↗</span></a><a href="#desk">Research Desk <span>↗</span></a><a href="#wipro-project">Wipro research <span>↗</span></a><a href="#request-project">Request Wipro files <span>↗</span></a><a href="#dcf-sample">Infosys valuation <span>↗</span></a><a href="#fpa-sample">FP&amp;A forecast <span>↗</span></a><a href="#excel-model">Excel appraisal <span>↗</span></a><a href="#fx-case-study">Currency hedging <span>↗</span></a><a href="#research-watchlist">Company explorer <span>↗</span></a><a href="#journal">Research journal <span>↗</span></a><a href="#reading-list">Finance books <span>↗</span></a><a href="#notes">Finance notes <span>↗</span></a><a href="#about">Education &amp; skills <span>↗</span></a><a href="#certifications">Certifications <span>↗</span></a><a href="#bba-results">BBA results <span>↗</span></a><a href="#contact">CV &amp; contact <span>↗</span></a></nav><p hidden role="status">No matches. Try “CV” or “Wipro”.</p></dialog>
-<main id="main" tabindex="-1"><nav class="prep25" aria-label="Interview booklets"><div class="wrap"><a href="interviews.html?v=2500">Interview Q&amp;A · 2,500</a><a href="interviews.html?v=2500#equity">Equity Research</a><a href="interviews.html?v=2500#valuation">Valuation</a><a href="interviews.html?v=2500#fpa">FP&amp;A</a><a href="interviews.html?v=2500#modelling">Financial Modelling</a><a href="interviews.html?v=2500#corporate">Corporate Finance</a></div></nav>
+</header><nav class="dock" aria-label="Shortcuts"><a href="#top"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Home</a><a href="#desk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20H21M5 16V11M12 16V4M19 16V8"/></svg>Research</a><a href="#learn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7Q7 3 2 5V19Q7 17 12 21Q17 17 22 19V5Q17 3 12 7V21"/></svg>Learn</a><a href="#jump"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L22 22"/></svg>Search</a><a href="#about"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7M4 21A8 8 0 0 1 20 21"/></svg>Profile</a></nav>
+<dialog id="jump" aria-labelledby="jumptitle"><div class="line360"><h2 id="jumptitle">Search Finance 360°</h2><form method="dialog"><button aria-label="Close search">×</button></form></div>
+<input type="search" id="findsection" aria-label="Search Finance 360°" placeholder="Projects, CVs, books, companies…" autofocus>
+<nav aria-label="Portfolio directory"><a href="#learn">Learning Hub ↗</a><a href="interviews.html?v=27">Interview booklets <span>↗</span></a><a href="#roles">Role-specific CVs <span>↗</span></a><a href="#desk">Research Desk <span>↗</span></a><a href="#wipro-project">Wipro research <span>↗</span></a><a href="#request-project">Request Wipro files <span>↗</span></a><a href="#dcf-sample">Infosys valuation <span>↗</span></a><a href="#fpa-sample">FP&amp;A forecast <span>↗</span></a><a href="#excel-model">Excel appraisal <span>↗</span></a><a href="#fx-case-study">Currency hedging <span>↗</span></a><a href="#research-watchlist">Company explorer <span>↗</span></a><a href="#journal">Research journal <span>↗</span></a><a href="#reading-list">Finance books <span>↗</span></a><a href="#notes">Finance notes <span>↗</span></a><a href="#about">Education &amp; skills <span>↗</span></a><a href="#certifications">Certifications <span>↗</span></a><a href="#bba-results">BBA results <span>↗</span></a><a href="#contact">CV &amp; contact <span>↗</span></a></nav><p hidden role="status">No matches. Try “CV” or “Wipro”.</p></dialog>
+<main id="main" tabindex="-1"><div class="bar27"><div class="wrap"><nav aria-label="Choose your view"><a href="#recruiter">For recruiters</a><a href="#learn">Learning Hub</a></nav><a href="#contact">Contact Rajesh ↗</a></div></div>
+<section id="learn" hidden><div class="wrap">
+<div class="intro27"><div><span class="tag27">RAJESH GAUTOM &nbsp; / &nbsp; FINANCE 360°</span><h1>Learning <em>Hub</em></h1>
+<p>Practise a finance interview, explore a business or pick up a book.</p>
+<a id="resume27" href="interviews.html?v=27">Start interview practice →</a></div>
+<div class="menu27"><a href="#reading-list">01 <strong>Finance library</strong> ↓</a><a href="#research-watchlist">02 <strong>Company explorer</strong> ↓</a><a href="#notes">03 <strong>Finance notes</strong> ↓</a><a href="#samples-title">04 <strong>Financial models</strong> ↓</a></div></div>
+<h2>Interview practice</h2><p>Choose a role for 500 questions, worked answers and a downloadable booklet.</p></div><nav class="prep25" aria-label="Interview booklets"><div class="wrap"><a href="interviews.html?v=27">Interview Q&amp;A · 2,500</a><a href="interviews.html?v=27#equity">Equity Research</a><a href="interviews.html?v=27#valuation">Valuation</a><a href="interviews.html?v=27#fpa">FP&amp;A</a><a href="interviews.html?v=27#modelling">Financial Modelling</a><a href="interviews.html?v=27#corporate">Corporate Finance</a></div></nav></section>
   <section class="mast360" aria-labelledby="hero-title">
 <div class="wrap lead360"><svg class="orbit" aria-hidden="true" viewBox="0 0 560 560" fill="none" stroke="currentColor"><circle cx="280" cy="280" r="250" stroke-width="10" stroke-dasharray="1 8.24"/><circle cx="280" cy="280" r="233"/><circle cx="280" cy="280" r="213" stroke-dasharray="3 8"/><path d="M30 280 H530 M280 30V530"/><path stroke-width="3" d="M103 103A250 250 0 0 1 457 103"/><circle cx="103" cy="103" r="6" fill="currentColor"/></svg>
 <div>
@@ -693,7 +743,7 @@ main .button-primary,.footer-bottom{background:#10283b;color:white}
 </div></section>
 <section id="roles" aria-labelledby="roles-title"><div class="wrap">
 <div class="line360"><div><p class="over360">For recruiters</p><h2 id="roles-title">Explore by role</h2></div><p>Bengaluru · Available immediately for entry-level roles</p></div>
-<div class="choose" role="group" aria-label="Select a finance role"><button type="button" aria-pressed="true" aria-controls="view-equity">Equity Research</button><button type="button" aria-pressed="false" aria-controls="view-valuation">Valuation</button><button type="button" aria-pressed="false" aria-controls="view-fpa">FP&amp;A</button><button type="button" aria-pressed="false" aria-controls="view-modelling">Financial Modelling</button><button type="button" aria-pressed="false" aria-controls="view-corporate">Corporate Finance</button></div><div class="worklink" aria-live="polite"><article id="view-equity"><div><h3>Wipro · Peer analysis</h3><p>Compare ten years of sales growth and cash collection across four IT services companies.</p></div><div><a href="./wipro-brief.html">Read one-page brief →</a><a href="interviews.html?v=2500#equity">500 interview Q&amp;As →</a><a class="pd" href="./cvs-equity.pdf" aria-label="Download Equity Research CV" download>Download CV ↓</a></div></article><article id="view-valuation"><div><h3>Infosys · DCF sensitivity</h3><p>Test how discount rates and terminal growth change the present value of projected cash flows.</p></div><div><a href="#dcf-sample">Test the valuation →</a><a href="interviews.html?v=2500#valuation">500 interview Q&amp;As →</a><a class="pd" href="./cvs-valuation.pdf" aria-label="Download Valuation CV" download>Download CV ↓</a></div></article><article id="view-fpa"><div><h3>Budget variance · Forecast</h3><p>Trace a ₹7 lakh operating profit shortfall to revenue and costs, then review the next quarter’s forecast.</p></div><div><a href="#fpa-sample">View forecast →</a><a href="interviews.html?v=2500#fpa">500 interview Q&amp;As →</a><a class="pd" href="./cvs-fpa.pdf" aria-label="Download FP&amp;A CV" download>Download CV ↓</a></div></article><article id="view-modelling"><div><h3>Excel · Capital budgeting</h3><p>Review the cash flow schedule and see how NPV and IRR support an equipment purchase decision.</p></div><div><a href="#excel-model">View Excel project →</a><a href="interviews.html?v=2500#modelling">500 interview Q&amp;As →</a><a class="pd" href="./cvs-modelling.pdf" aria-label="Download Financial Modelling CV" download>Download CV ↓</a></div></article><article id="view-corporate"><div><h3>USD/INR · Currency exposure</h3><p>Compare rupee receipts on a $100,000 invoice with and without a forward contract.</p></div><div><a href="#fx-case-study">Compare scenarios →</a><a href="interviews.html?v=2500#corporate">500 interview Q&amp;As →</a><a class="pd" href="./cvs-corporate.pdf" aria-label="Download Corporate Finance CV" download>Download CV ↓</a></div></article></div></div></section>
+<div class="choose" role="group" aria-label="Select a finance role"><button type="button" aria-pressed="true" aria-controls="view-equity">Equity Research</button><button type="button" aria-pressed="false" aria-controls="view-valuation">Valuation</button><button type="button" aria-pressed="false" aria-controls="view-fpa">FP&amp;A</button><button type="button" aria-pressed="false" aria-controls="view-modelling">Financial Modelling</button><button type="button" aria-pressed="false" aria-controls="view-corporate">Corporate Finance</button></div><div class="worklink" aria-live="polite"><article id="view-equity"><div><h3>Wipro · Peer analysis</h3><p>Compare ten years of sales growth and cash collection across four IT services companies.</p></div><div><a href="./wipro-brief.html">Read one-page brief →</a><a href="interviews.html?v=27#equity">500 interview Q&amp;As →</a><a class="pd" href="./cvs-equity.pdf" aria-label="Download Equity Research CV" download>Download CV ↓</a></div></article><article id="view-valuation"><div><h3>Infosys · DCF sensitivity</h3><p>Test how discount rates and terminal growth change the present value of projected cash flows.</p></div><div><a href="#dcf-sample">Test the valuation →</a><a href="interviews.html?v=27#valuation">500 interview Q&amp;As →</a><a class="pd" href="./cvs-valuation.pdf" aria-label="Download Valuation CV" download>Download CV ↓</a></div></article><article id="view-fpa"><div><h3>Budget variance · Forecast</h3><p>Trace a ₹7 lakh operating profit shortfall to revenue and costs, then review the next quarter’s forecast.</p></div><div><a href="#fpa-sample">View forecast →</a><a href="interviews.html?v=27#fpa">500 interview Q&amp;As →</a><a class="pd" href="./cvs-fpa.pdf" aria-label="Download FP&amp;A CV" download>Download CV ↓</a></div></article><article id="view-modelling"><div><h3>Excel · Capital budgeting</h3><p>Review the cash flow schedule and see how NPV and IRR support an equipment purchase decision.</p></div><div><a href="#excel-model">View Excel project →</a><a href="interviews.html?v=27#modelling">500 interview Q&amp;As →</a><a class="pd" href="./cvs-modelling.pdf" aria-label="Download Financial Modelling CV" download>Download CV ↓</a></div></article><article id="view-corporate"><div><h3>USD/INR · Currency exposure</h3><p>Compare rupee receipts on a $100,000 invoice with and without a forward contract.</p></div><div><a href="#fx-case-study">Compare scenarios →</a><a href="interviews.html?v=27#corporate">500 interview Q&amp;As →</a><a class="pd" href="./cvs-corporate.pdf" aria-label="Download Corporate Finance CV" download>Download CV ↓</a></div></article></div></div></section>
 <section id="desk" class="wrap desk360" aria-labelledby="quick-samples-title">
 <div class="line360"><div><p class="over360">Featured work samples</p><h2 id="quick-samples-title">Research Desk</h2></div><a href="#research-watchlist">Company &amp; sector explorer →</a></div>
 <div class="cards360">
@@ -1281,10 +1331,40 @@ for (const slider of document.querySelectorAll('.square-slider')) {
  for(const a of links)a.hidden=!clean(a.textContent+' '+a.hash).includes(q);
  box.querySelector('p').hidden=links.some(a=>!a.hidden);
  }
- const show=()=>{search.value='';filter();box.showModal();search.focus()};
- document.getElementById('jumpbtn').onclick=show;
- search.oninput=filter;
- search.onkeydown=e=>{if(e.key==='Enter') links.find(a=>!a.hidden)?.click()};
+ const first=document.querySelector('.mast360'),hub=document.querySelector('#learn'),bar=document.querySelector('.bar27');
+const movable=['reading-list','research-watchlist','notes'].map(id=>{const node=document.getElementById(id),pin=document.createComment(id);node.before(pin);return {node,pin}});
+function route(){
+ const h=location.hash.slice(1),learning=h==='learn'||movable.some(x=>x.node.id===h);
+ if(learning===hub.hidden){
+ first.hidden=learning;hub.hidden=!learning;
+ if(learning)hub.after(...movable.map(x=>x.node));else movable.forEach(({node,pin})=>pin.after(node));
+ }
+ const current=learning?'learn':/about|contact|certif|bba|acca/.test(h)?'about':/desk|project|sample|journal|model|case/.test(h)?'desk':'top';
+ for(const a of document.querySelectorAll('.dock a,.bar27 nav a')){if(a.hash==='#'+(a.closest('.dock')?current:learning?'learn':'recruiter'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ if(['recruiter','learn','top'].includes(h))window.scrollTo(0,0);
+ else if(h)document.getElementById(h)?.scrollIntoView();
+}
+window.addEventListener('hashchange',route);route();
+document.querySelectorAll('a[href="#learn"],a[href="#recruiter"]').forEach(a=>a.addEventListener('click',()=>{if(a.hash===location.hash)scrollTo(0,0)}))
+function resume27(){try{let [r,n]=JSON.parse(localStorage.getItem('rg27last')||'[]');if(['equity','valuation','fpa','modelling','corporate'].includes(r)&&Number.isInteger(n)&&n>0&&n<=500){const a=document.querySelector('#resume27');a.href='interviews.html?v=27&n='+n+'#'+r;a.textContent='Resume '+r.toUpperCase()+' · Q'+n+' →'}}catch{}}
+resume27();window.addEventListener('pageshow',resume27);
+function extended(){
+ box.querySelectorAll('.result27').forEach(a=>a.remove());filter();
+ const q=search.value.trim().toLowerCase();if(!q)return;
+ const add=(label,url,action)=>{let a=document.createElement('a');a.className='result27';a.textContent=label;a.href=url;box.querySelector('nav').append(a);box.querySelector('p').hidden=true;if(action)a.onclick=()=>requestAnimationFrame(action)};
+ function fill(input,v){if(input){input.value=v;input.dispatchEvent(new Event('input'));input.scrollIntoView({block:'center'})}}
+ for(const b of (window.financeGuides||[]).filter(b=>(b.t+' '+b.au).toLowerCase().includes(q)).slice(0,4))
+ add('Book · '+b.t,'#reading-list',()=>{const root=document.querySelector('#bookshelf').shadowRoot;root?.querySelector('.tabs button')?.click();fill(root?.querySelector('#search'),b.t)});
+ for(const [symbol,name] of (window.marketDirectory||[]).filter(([s,n])=>(s+' '+n).toLowerCase().includes(q)).slice(0,4))
+ add('Company · '+name,'#research-watchlist',()=>{document.querySelector('[data-view="directory"]').click();document.querySelector('#dir-reset').click();fill(document.querySelector('#dir-search'),symbol)});
+ add('Search interview questions →','interviews.html?v=27&q='+encodeURIComponent(q));
+}
+
+ const show=()=>{search.value='';extended();box.showModal();search.focus()};
+ document.getElementById('jumpbtn').onclick=show;document.querySelector('.dock [href="#jump"]').onclick=e=>{e.preventDefault();show()};
+ search.oninput=extended;
+ search.onkeydown=null;
+ search.onkeydown=e=>{if(e.key==='Enter') box.querySelector('a:not([hidden])')?.click()};
  box.onclick=e=>{if(e.target.closest('a'))box.close()};
  document.addEventListener('keydown',e=>{
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!e.target.closest('input,textarea,[contenteditable=true]')&&!document.querySelector('dialog[open]')){e.preventDefault();show()}
