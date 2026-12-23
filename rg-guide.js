@@ -227,39 +227,126 @@ async function routeAI(q,id){
 function external(s,live=false){
  const r=card(L('Check an outside source','बाहरी स्रोत देखें'),live?L('I have no verified live figure. Check a dated release or exchange filing.','लाइव आँकड़ा सत्यापित नहीं है। तारीख सहित रिपोर्ट देखें।'):L('No confirmed answer from the portfolio. Choose a source below. Only click if your question is public.','पोर्टफोलियो में पक्का जवाब नहीं मिला। केवल सार्वजनिक सवाल ही बाहर खोजें।'),L('External links send your search to the selected service.','चुनने पर आपका सवाल उस सेवा को जाएगा।'));
  if(live){link(r,'NSE','https://www.nseindia.com/');link(r,'RBI','https://www.rbi.org.in/');link(r,'MoSPI','https://www.mospi.gov.in/')}
- else btn(r,L('Search Wikipedia','विकिपीडिया खोजें'),()=>wiki(s));
+ else btn(r,L('Get an answer from Wikipedia','विकिपीडिया से उत्तर पाएँ'),()=>wiki(s));
  link(r,'Google Search','https://www.google.com/search?q='+encodeURIComponent(s))
 }
-async function wiki(s){
- const id=++turn,lang=/[\u0900-\u097F]/.test(s)?'hi':'en',site='https://'+lang+'.wikipedia.org',r=card('Wikipedia',L('Searching…','खोज जारी है…'));
- try{
- const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:s,gsrlimit:3,prop:'extracts',exintro:1,explaintext:1,exchars:460,exlimit:3,format:'json',origin:'*'});
- const res=await fetch(site+'/w/api.php?'+params,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8500)});
- const pages=Object.values((await res.json()).query?.pages||{}).sort((a,b)=>a.index-b.index);
- if(!pages.length)throw Error();if(id!==turn)return;
- r.parentNode.remove();
- pages.forEach(p=>link(card(p.title,p.extract||'',L('Wikipedia excerpt · Check references before relying on it.','विकिपीडिया अंश · मूल संदर्भ जाँचें।')),'Wikipedia',site+'/?curid='+Number(p.pageid)))
- }catch{if(id===turn){r.previousElementSibling.textContent=L('No excerpt available. Search directly.','अंश नहीं मिला। सीधे खोजें।');link(r,'Wikipedia',site+'/wiki/Special:Search?search='+encodeURIComponent(s))}}
+const aliases=[
+ ['inflation','mehngai|mahangai|mehangai|महंगाई|महँगाई|मुद्रास्फीति|prices keep rising|prices rise|prices go up'],
+ ['gross domestic product','gdp|g d p|जीडीपी|सकल घरेलू उत्पाद'],
+ ['reserve bank of india','rbi|r b i|आरबीआई|भारतीय रिजर्व बैंक'],
+ ['securities and exchange board of india','sebi|सेबी'],
+ ['compound interest','compounding|interest on interest|chakravarti byaj|चक्रवृद्धि ब्याज'],
+ ['stock market','share bazar|share bajar|share market|शेयर बाजार|शेयर मार्केट'],
+ ['mutual fund','mutual funds|म्यूचुअल फंड'],
+ ['artificial intelligence','ai|एआई|कृत्रिम बुद्धिमत्ता'],
+ ['photosynthesis','प्रकाश संश्लेषण|plants make food|plants make their own food|plants prepare food'],
+ ['sky blue','aasman neela|asman nila|आसमान नीला|आकाश नीला'],['solar eclipse','सूर्य ग्रहण|सूर्यग्रहण|surya grahan'],
+ ['capital','rajdhani|raajdhani|rajdhanee|राजधानी'],
+ ['founder','founders|founded|kisne banaya|kisne shuru kiya|kisne banayi|kisne ki|kisne|who started|sthapna|sthapana|संस्थापक|स्थापना'],
+ ['nepal','नेपाल'],['canada','कनाडा'],['germany','जर्मनी'],['united states','अमेरिका'],['india','bharat|hindustan|भारत|इंडिया'],['japan','जापान'],['france','फ्रांस'],['australia','ऑस्ट्रेलिया'],
+ ['albert einstein','आइंस्टीन|अल्बर्ट आइंस्टीन'],['apj abdul kalam','abdul kalam|अब्दुल कलाम|a p j abdul kalam'],
+ ['mount everest','everest|एवरेस्ट'],['virat kohli','विराट कोहली']
+];
+const stop=new Set(('what whats who whom whose was were when where which why does did do are is s an it a on by the of to and give could tell please explain simple language in detail words meaning how can would you me about for want know called name define makes briefly information full form work works working exactly actually really i like understand details information some briefly describe example examples with english hindi hinglish janna chahta hun hoon bataenge batana zara mujhe muje mere ko aap ap batao bataiye bataye bataiyein btao batana bta bata dijiye dijie do samjhao samjhaiye samjha samjhaie matlab mtlb kya kiya kia kyaa ka ki ko ke hai hain he h ha hota hoti hote tha thi the kon kaun konsa sa si kahan kaha kab koun kounsi kaunsi bata btaiye kar sakte ho skte boliye bataiyein bataiyega kyun kyu kaise kese ne dikhta dikhta dikhai deta looks look appear appears mein mai me se bare baare thoda kuch zara jara ek ji aur pura easy shabdo shabdon bhasha kya mujhe dedo bataiye na tarah tarike iska uska kis cheez chij kaam karta karti karte btao samajhna bas ye yeh yah किस क्या है हैं कौन सा कब कहाँ कहां कैसे क्यों मुझे सी का की के बारे में एक बताओ बताइए बताएं बता दो समझाओ समझाइए होता होती थे था को से नाम सरल भाषा और उदाहरण दीजिए काम करता करती दिखता').split(' '));
+function topic(s){
+ let q=' '+normalize(s)+' ';
+ for(const [term,variants] of aliases){
+  if(has(q,term))continue;
+  for(const variant of variants.split('|')){
+   if(q.includes(' '+variant+' ')){q=q.replace(' '+variant+' ',' '+term+' ');break}
+  }
+ }
+ return [...new Set(q.trim().split(/ +/).filter(w=>w&&!stop.has(w)))].join(' ')
 }
-
-
+const fixtures=[
+ ['india','New Delhi','नई दिल्ली'],['japan','Tokyo','टोक्यो'],['france','Paris','पेरिस'],['australia','Canberra','कैनबरा'],['nepal','Kathmandu','काठमांडू'],['canada','Ottawa','ओटावा'],['germany','Berlin','बर्लिन'],['united states','Washington, D.C.','वॉशिंगटन डीसी'],['united kingdom','London','लंदन']
+];
+function direct(t,s){
+ const place=t.replace(/\bcapital\b/g,'').trim().replace(/^(usa|us|america)$/,'united states').replace(/^uk$/,'united kingdom');
+ const capital=fixtures.find(x=>x[0]===place);
+ const hindi=hi||/\b(kya|kiya|hai|kaun|kon|batao|rajdhani|bataiye|samjhao|hota|kaise)\b/.test(normalize(s));
+ if(has(t,'capital')&&capital){
+ const country=place.replace(/\b\w/g,c=>c.toUpperCase());
+ const r=card(capital[1],hindi?({'India':'भारत','Japan':'जापान','France':'फ्रांस','Australia':'ऑस्ट्रेलिया','Nepal':'नेपाल','Canada':'कनाडा','Germany':'जर्मनी','United States':'अमेरिका','United Kingdom':'ब्रिटेन'}[country]||country)+' की राजधानी '+capital[2]+' है।':capital[1]+' is the capital of '+(/united/.test(place)?'the ':'')+country+'.',L('General knowledge · Reference','सामान्य ज्ञान · संदर्भ'));
+ link(r,'Wikipedia','https://en.wikipedia.org/wiki/'+encodeURIComponent(capital[1].replaceAll(' ','_')));return true
+ }
+ const items=[
+ ['sky blue','Why is the sky blue?','Air molecules scatter shorter wavelengths of visible light more strongly than longer wavelengths. Blue light reaches your eyes from many directions, making the daytime sky look blue.','हवा के अणु लाल की तुलना में नीली रोशनी को ज़्यादा बिखेरते हैं। इसलिए दिन में आकाश नीला दिखता है।','https://spaceplace.nasa.gov/blue-sky/en/'],
+ ['inflation','Inflation','A general rise in prices reduces what your money can buy. A basket that cost ₹100 last year would cost ₹106 after 6% inflation.','महँगाई में चीज़ों के दाम औसतन बढ़ते हैं। 6% महँगाई पर पिछले साल ₹100 में मिलने वाला सामान अब ₹106 का होगा।'],
+ ['gross domestic product','Gross domestic product','GDP measures the value of final goods and services produced within a country over a period. Real GDP adjusts for changes in prices.','GDP देश के अंदर एक अवधि में बनी अंतिम वस्तुओं और सेवाओं का कुल मूल्य है। Real GDP में कीमतों के बदलाव का असर हटाया जाता है।'],
+ ['compound interest','Compound interest','You earn interest on the original amount and on past interest. At 10% compounded annually, ₹1,000 becomes ₹1,100 after one year and ₹1,210 after two.','चक्रवृद्धि ब्याज में मूल रकम के साथ पुराने ब्याज पर भी ब्याज मिलता है। सालाना 10% पर ₹1,000 एक साल में ₹1,100 और दो साल में ₹1,210 बनते हैं।'],
+ ['photosynthesis','Photosynthesis','Plants use light energy to turn water and carbon dioxide into sugars. They release oxygen in the process.','पौधे सूर्य की रोशनी की मदद से पानी और कार्बन डाइऑक्साइड से शर्करा बनाते हैं। इस प्रक्रिया में ऑक्सीजन निकलती है।'],
+ ['reserve bank of india','Reserve Bank of India','The RBI is India’s central bank. It conducts monetary policy, regulates banks and manages currency.','RBI भारत का केंद्रीय बैंक है। यह मौद्रिक नीति, बैंकों की निगरानी और मुद्रा प्रबंधन का काम करता है।','https://www.rbi.org.in/'],
+ ['securities and exchange board of india','Securities and Exchange Board of India','SEBI protects investors and regulates and develops India’s securities market.','SEBI निवेशकों के हितों की रक्षा करता है और भारत के प्रतिभूति बाजार का नियमन और विकास करता है।','https://www.sebi.gov.in/'],
+ ['artificial intelligence','Artificial intelligence','AI software uses patterns in data to make predictions or generate content. For example, a spam filter estimates whether a message is unwanted.','AI डेटा में पैटर्न के आधार पर अनुमान लगाता है या सामग्री बनाता है। उदाहरण के लिए, स्पैम फ़िल्टर पहचानता है कि कौन सा ईमेल अनचाहा हो सकता है।']
+ ];
+ const item=items.find(x=>x[0]===t);
+ if(!item)return false;
+ link(card(item[1],item[hindi?3:2],L('Short explanation · Reference','सरल अर्थ · संदर्भ')),item[4]?'Official site':'Wikipedia',item[4]||'https://en.wikipedia.org/wiki/'+item[1].replaceAll(' ','_'));return true
+}
+async function wiki(s){
+ const id=++turn,t=topic(s),lang=/[\u0900-\u097F]/.test(t)?'hi':'en';
+ const site='https://'+lang+'.wikipedia.org';
+ const r=card('',L('Searching Wikipedia…','विकिपीडिया पर खोज रहे हैं…'));
+ try{
+ if(!t||t.length>120)throw Error();
+ const keys=t.split(' '),rel=keys.filter(w=>/^(capital|founder|born|invented|height|population|discovered)$/.test(w)),subject=keys.filter(w=>!rel.includes(w)).join(' ')||t;
+ const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:subject,gsrlimit:4,prop:'extracts',exintro:1,explaintext:1,exchars:2000,exlimit:4,format:'json',origin:'*'});
+ const res=await fetch(site+'/w/api.php?'+params,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8500)});
+ const pages=Object.values((await res.json()).query?.pages||{}).filter(p=>p.extract&&!/may refer to|can refer to/i.test(p.extract.slice(0,120))).sort((a,b)=>a.index-b.index);
+ if(!pages.length)throw Error();if(id!==turn)return;
+ if(!pages.some(p=>subject.split(' ').some(w=>has(normalize(p.title+' '+p.extract),w))))throw Error();
+ const score=p=>Number(normalize(p.title)===subject)*100+subject.split(' ').filter(w=>has(p.title.toLowerCase(),w)).length*3-p.index;
+ pages.sort((a,b)=>score(b)-score(a));
+ const page=pages[0],sentences=(typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(lang,{granularity:'sentence'}).segment(page.extract)].map(x=>x.segment.trim()):page.extract.split(/(?<=[.!?।])\s+/)).filter(x=>x.length>15&&!x.endsWith('...'));
+ if(!sentences.length)throw Error();
+ let parts=sentences.slice(0,2);
+ if(rel.length){
+ const relevant=sentences.find(x=>rel.some(w=>w==='founder'?/found(ed|er)|established/i.test(x):w==='height'?/height|tall|metres|elevation/i.test(x):has(normalize(x),w)));
+ if(relevant)parts=[relevant]
+ }
+ r.parentNode.remove();
+ const row=card(page.title,parts.join(' ').slice(0,850),L('Related Wikipedia passage · Check the original references','विकिपीडिया का संबंधित अंश · मूल संदर्भ जाँचें'));
+ link(row,'Wikipedia',site+'/?curid='+Number(page.pageid));
+ for(const other of pages.slice(1,3))btn(row,other.title,()=>link(card(other.title,other.extract.slice(0,450)+'…','Wikipedia'),'Wikipedia',site+'/?curid='+Number(other.pageid)));
+ link(row,'Google Search','https://www.google.com/search?q='+encodeURIComponent(s));
+ }catch{if(id===turn){r.parentNode.remove();const row=card(L('Could not confirm an answer','उत्तर की पुष्टि नहीं हुई'),L('Try the name of a person, place or concept. Check the source before relying on it.','व्यक्ति, जगह या विषय का नाम लिखें। मूल स्रोत भी देखें।'));link(row,'Wikipedia',site+'/wiki/Special:Search?search='+encodeURIComponent(t||s));link(row,'Google Search','https://www.google.com/search?q='+encodeURIComponent(s))}}
+ finally{if(id!==turn)r.parentNode.remove()}
+}
 async function ask(s){
  const q=normalize(s);
  if(!q)return;
  if(/[\u0900-\u097f]/.test(s)&&!hi&&!current){hi=true;switchTo(mode)}
  const id=++turn;
- if(/password|private|passphrase|otp|api key|secret|confidential|private notes|पासवर्ड|गोपनीय|@|\d{9,}/i.test(s)){link(card('Privacy',L('Do not share personal details here. Private notes and restricted documents are outside this guide.','निजी जानकारी यहाँ न लिखें। निजी नोट्स और दस्तावेज़ उपलब्ध नहीं हैं।')),'Request project access','#request-project');return}
+ if(/(?:\b(?:pin|pan|aadhaar|passport|address|phone number|token|bank account|medical history|email id|my salary)\b|https?:\/\/|[\d -]{10,}\d)|password|private|passphrase|otp|api key|secret|confidential|private notes|पासवर्ड|गोपनीय|@|\d{9,}/i.test(s)){link(card('Privacy',L('Do not share personal details here. Private notes and restricted documents are outside this guide.','निजी जानकारी यहाँ न लिखें। निजी नोट्स और दस्तावेज़ उपलब्ध नहीं हैं।')),'Request project access','#request-project');return}
  add(log,'aside',s);
  if(current){review(current.x,current.i,s);return}
  if(/^(hi|hello|hey|namaste|नमस्ते)$/.test(q)){switchTo(mode);return}
+ const t=topic(s);
+ if(direct(t,s))return;
+ if(mode===3&&/^([0-9]+(?:[.][0-9]+)?)% (?:of )?([0-9]+(?:[.][0-9]+)?)$/i.test(s.trim())){
+ const [x,y]=s.match(/\d+(?:\.\d+)?/g).map(Number);
+ const value=x*y/100;
+ if(Number.isFinite(value))card(L('Percentage','प्रतिशत'),y+' × '+x+' ÷ 100 = '+Number(value.toPrecision(12)),L('Calculated on this device','इस डिवाइस पर गणना हुई'));
+ return
+ }
+ if(has(q,'current ratio')&&!/latest|today|202\d/.test(q)&&t==='current ratio'&&explainRatio(t))return;
  const stock=company(q);
  if(!stock&&!/latest|today|live|202[0-9]/.test(q)&&words(q).length<=4&&explainRatio(q))return;
  if(/\b(latest|today|current|live|news|now|abhi|aaj|price|quarterly results?|stock quote|jobs|vacanc\w*)\b|आज|ताज़ा|भाव|कीमत/.test(q)){if(stock)companyCard(stock,true);else external(s,true);return}
  if(/\b(buy|sell|recommend|invest in|target price)\b|खरीद|बेच/.test(q)){link(card('Research only',L('I cannot give a personal buy or sell call. Review financial statements and risks.','मैं खरीद या बिक्री की व्यक्तिगत सलाह नहीं देता। वित्तीय विवरण और जोखिम देखें।')),'Explorer','#research-watchlist');return}
- if(/mock|practice|interview|इंटरव्यू/.test(q)){let j=roles.findIndex((v,i)=>has(q,v)||has(q,keys[i]));if(j>=0)role=j;switchTo(2);return}
+ if((mode!==3||/mock|practice/.test(q))&&/mock|practice|interview|इंटरव्यू/.test(q)){let j=roles.findIndex((v,i)=>has(q,v)||has(q,keys[i]));if(j>=0)role=j;switchTo(2);return}
+ if(mode===3&&!/\b(rajesh|gautom|portfolio|resume|cv|booklets)\b/.test(q)){
+ if(explainRatio(t)||define(t))return;
+ if(/^(dcf|discounted cash flow|डीसीएफ)$/.test(t)){show(4);return}
+ if(/^(fp&a|fpa|budget|variance|बजट)$/.test(t)){show(5);return}
+ if(stock&&/\b(business|sector|b2b|b2c)\b/.test(q)){companyCard(stock,false);return}
+ if(!t){card(L('Which topic?','किस विषय पर?'),L('Include a name or topic, such as Albert Einstein.','व्यक्ति या विषय का नाम लिखें।'));return}
+ return wiki(s)
+ }
  if(stock&&(/business|company|model|sector|b2b|b2c|kam|kya kart|कंपनी/.test(q)||!/(wipro|infosys|tcs|hcl)/.test(q))){companyCard(stock,false);return}
  if(/^(equity research|corporate finance|financial modelling|financial modeling|fp&a) (analyst|role)$/.test(q)){show(1);return}
- if(define(q))return;
+ if(define(q)||explainRatio(t)||define(t))return;
 
  if(/\b(notes|booklets|directory|results|exemptions)\b/.test(q)){
  const r=card('Finance 360°',L('Choose a public section.','सार्वजनिक सेक्शन चुनें।'));
@@ -277,14 +364,15 @@ function switchTo(n){
  $('#lang').textContent=L('हिंदी','English');$('#send').textContent=L('Ask','पूछें');
  input.placeholder=L('Ask in English or Hinglish…','हिंदी या अंग्रेज़ी में पूछें…');input.value='';
  note();
- const r=card(L(['Meet Rajesh','Explore finance','Choose a role','Look up a topic'][n],['राजेश से परिचय','फाइनेंस सीखें','भूमिका चुनें','विषय खोजें'][n]),L(['Explore education, work samples and CVs. Each answer links back to the public portfolio.','Search the study guides or enter a company name. Examples are for learning.','Practise one question at a time. Compare your reasoning with the English booklet.','Try a topic in a few words. If local sources fall short, choose an external search. No live quotes or personal advice.'][n],['शिक्षा, प्रोजेक्ट और CV देखें। उत्तर के साथ स्रोत मिलेगा।','कंपनी या फाइनेंस विषय खोजें। अध्ययन सामग्री अंग्रेज़ी में है।','एक बार में एक सवाल का अभ्यास करें। अंग्रेज़ी बुकलेट से जवाब मिलाएँ।','विषय लिखें। स्थानीय स्रोत पर्याप्त न हों तो बाहरी खोज चुनें। लाइव भाव या निजी सलाह उपलब्ध नहीं हैं।'][n]));
+ const r=card(L(['Meet Rajesh','Explore finance','Choose a role','Look up a topic'][n],['राजेश से परिचय','फाइनेंस सीखें','भूमिका चुनें','विषय खोजें'][n]),L(['Explore education, work samples and CVs. Each answer links back to the public portfolio.','Search the study guides or enter a company name. Examples are for learning.','Practise one question at a time. Compare your reasoning with the English booklet.','Ask in English, Hindi or Hinglish. For public questions, I send search terms to Wikipedia and show a relevant passage here. Avoid personal details.'][n],['शिक्षा, प्रोजेक्ट और CV देखें। उत्तर के साथ स्रोत मिलेगा।','कंपनी या फाइनेंस विषय खोजें। अध्ययन सामग्री अंग्रेज़ी में है।','एक बार में एक सवाल का अभ्यास करें। अंग्रेज़ी बुकलेट से जवाब मिलाएँ।','हिंदी, अंग्रेज़ी या हिंग्लिश में पूछें। सार्वजनिक सवाल के शब्द विकिपीडिया पर खोजकर संबंधित अंश यहाँ दिखेगा। निजी जानकारी न लिखें।'][n]));
+ if(n===0)btn(r,L('Ask a general question →','कोई और सवाल पूछें →'),()=>switchTo(3));
  if(n===0)[0,1,6,10,2].forEach((i,j)=>btn(r,L(['Education','CV & roles','Projects','Certificates','Contact'][j],['शिक्षा','सीवी','प्रोजेक्ट','प्रमाणपत्र','संपर्क'][j]),()=>show(i)));
  if(n===1)['Infosys DCF','FP&A','Asian Paints','WACC','ROCE','Free cash flow','The Psychology of Money'].forEach(t=>btn(r,t,()=>ask(t)));
  if(n===2)roles.forEach((v,i)=>btn(r,v,()=>{role=i;practice()}));
- if(n===3)['Wipro business','Operating margin','India GDP latest'].forEach(t=>btn(r,t,()=>ask(t)));
+ if(n===3)['Japan ki rajdhani kya hai?', 'Who was Albert Einstein?', 'Mehangai kya hoti hai?', 'What is blockchain?', 'ROCE'].forEach(t=>btn(r,t,()=>ask(t)));
  log.scrollTop=0
 }
-function note(){$('#note').textContent=(ai?L('On-device AI routing','डिवाइस AI'):L('Source search','स्रोत खोज'))+L(' · No private details. Close to clear.',' · निजी जानकारी न दें। बंद करने पर चैट हटेगी।')}
+function note(){if(mode===3){$('#note').textContent=L('Public topics only · Search terms may go to Wikipedia','सार्वजनिक सवाल ही पूछें · खोज शब्द विकिपीडिया पर जा सकते हैं');return}$('#note').textContent=(ai?L('On-device AI routing','डिवाइस AI'):L('Source search','स्रोत खोज'))+L(' · No private details. Close to clear.',' · निजी जानकारी न दें। बंद करने पर चैट हटेगी।')}
 log.addEventListener('click',e=>{if(e.target.closest('button,a'))log.querySelectorAll('.reply').forEach(a=>{if(e.target.closest('article')!==a&&a!==log.lastElementChild)a.classList.add('done')})},true);
 $('#launch').onclick=()=>{d.showModal();switchTo(0);if(innerWidth>600)input.focus()};
 $('#close').onclick=()=>d.close();d.onclose=()=>{turn++;current=null;log.replaceChildren();input.value=''};
