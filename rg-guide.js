@@ -51,13 +51,17 @@ footer{background:#0d2332}#note{text-align:center;font-size:11px}
  .reply.done .dots,.reply:focus-within .dots{display:none}
 }
 @media(max-width:370px){header strong{font-size:18px}header small{letter-spacing:.4px}nav button{font-size:12px}article:first-child .row button{flex-basis:100%}}
+#tools5{display:flex;gap:6px;margin:0 0 8px}#tools5 button{flex:1;padding:8px 2px;font-size:13px;white-space:nowrap}#tools5 button[aria-pressed=true]{background:#b2efdc;color:#08212b}#tools5 button:disabled{opacity:.55;cursor:default}
+#voicePanel5{padding:9px 0 11px;max-height:28dvh;overflow:auto}#voicePanel5 select,#voicePanel5 button{padding:7px;font-size:13px;margin-top:7px}#status5:not(:empty){color:#ffe2a8;font-size:13px;margin:0 0 7px}#voice5:before{content:'◉ ';color:#7ed7c9}#voice5[aria-pressed=true]:before{content:''}#start5{background:#fed693;color:#102431}
+@media(max-height:560px){header{padding:5px 10px}header small{display:none}nav{padding:3px}footer{padding:5px 9px}#note{font-size:10px}#tools5 button{padding:5px}}
 </style>
 <button id="launch" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 2Q11 11 20 12Q11 13 10 22Q9 13 0 12Q9 11 10 2M20 0Q20 4 24 5Q20 6 20 10Q19 6 15 5Q19 4 20 0"/></svg>Ask RG</button>
-<dialog aria-label="RG Intelligence"><header><div><strong>RG Intelligence</strong><small>RAJESH GAUTOM · FINANCE 360°</small></div><button id="lang">हिंदी</button><button id="close" aria-label="Close">✕</button></header><nav aria-label="Assistant modes"></nav><main role="log" aria-live="polite"></main><footer><form><input maxlength="200" required autocomplete="off" aria-label="Your question"><button id="send">Ask</button></form><small id="note"></small></footer></dialog>`;
+<dialog aria-label="RG Intelligence"><header><div><strong>RG Intelligence</strong><small>RAJESH GAUTOM · FINANCE 360°</small></div><button id="lang">हिंदी</button><button id="close" aria-label="Close">✕</button></header><nav aria-label="Assistant modes"></nav><main role="log" aria-live="polite"></main><footer><div id="tools5"><button id="web5"></button><button id="voice5"></button><button id="hear5"></button></div><div id="voicePanel5" hidden><small id="speech5"></small><select id="language5" aria-label="Spoken language"><option value="en-IN">English (India)</option><option value="hi-IN">हिंदी</option></select> <button id="start5"></button></div><div id="status5" role="status"></div><form><input maxlength="200" required autocomplete="off" aria-label="Your question"><button id="send">Ask</button></form><small id="note"></small></footer></dialog>`;
 const d=$('dialog'),log=$('main'),input=$('input'),L=(a,b)=>hi?b:a;
 let hi=false,mode=0,turn=0,bank,role=0,current,ai=false;
 const add=(p,t,value)=>{const el=document.createElement(t);el.textContent=value;p.append(el);return el};
 function card(title,msg,source){
+ if(title&&msg&&msg!=='Searching…'&&msg!=='खोज जारी है…'){latestText=title+'. '+msg;labels5()}
  const reply=log.childElementCount>0&&!!title&&!/^(Searching…|खोज जारी है…)$/.test(msg);
  const a=add(log,'article','');
  let end=1100;
@@ -226,6 +230,7 @@ async function routeAI(q,id){
 }
 function external(s,live=false){
  const r=card(L('Check an outside source','बाहरी स्रोत देखें'),live?L('I have no verified live figure. Check a dated release or exchange filing.','लाइव आँकड़ा सत्यापित नहीं है। तारीख सहित रिपोर्ट देखें।'):L('No confirmed answer from the portfolio. Choose a source below. Only click if your question is public.','पोर्टफोलियो में पक्का जवाब नहीं मिला। केवल सार्वजनिक सवाल ही बाहर खोजें।'),L('External links send your search to the selected service.','चुनने पर आपका सवाल उस सेवा को जाएगा।'));
+ btn(r,L('Open Web search','वेब खोज खोलें'),()=>{switchTo(3);activateWeb5();input.value=s;input.focus()});
  if(live){link(r,'NSE','https://www.nseindia.com/');link(r,'RBI','https://www.rbi.org.in/');link(r,'MoSPI','https://www.mospi.gov.in/')}
  else btn(r,L('Get an answer from Wikipedia','विकिपीडिया से उत्तर पाएँ'),()=>wiki(s));
  link(r,'Google Search','https://www.google.com/search?q='+encodeURIComponent(s))
@@ -313,6 +318,135 @@ async function wiki(s){
  }catch{if(id===turn){r.parentNode.remove();const row=card(L('Could not confirm an answer','उत्तर की पुष्टि नहीं हुई'),L('Try the name of a person, place or concept. Check the source before relying on it.','व्यक्ति, जगह या विषय का नाम लिखें। मूल स्रोत भी देखें।'));link(row,'Wikipedia',site+'/wiki/Special:Search?search='+encodeURIComponent(t||s));link(row,'Google Search','https://www.google.com/search?q='+encodeURIComponent(s))}}
  finally{if(id!==turn)r.parentNode.remove()}
 }
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const synth=window.speechSynthesis;
+let mic=null,session=0,talking=false,reading=false,utter=null,latestText='',webMode=false;
+const voiceStatus=v=>{$('#status5').textContent=v};
+function labels5(){
+ $('#web5').textContent=L('Web search','वेब खोज');$('#web5').setAttribute('aria-pressed',String(webMode));
+ $('#voice5').textContent=talking?L('■ Stop chat','■ बंद करें'):L('Voice chat','वॉइस चैट');
+ $('#voice5').setAttribute('aria-pressed',String(talking));
+ $('#hear5').textContent=reading?L('Stop audio','आवाज़ रोकें'):L('Listen','सुनें');
+ $('#hear5').disabled=(!latestText&&!reading)||!synth||talking;
+ $('#start5').textContent=L('Start voice chat','बात शुरू करें');
+ $('#speech5').textContent=L('Your browser may process voice online. Each turn sends your spoken question automatically. Pause after the reply. Stop chat ends the microphone session. Do not share private details.','ब्राउज़र आवाज़ ऑनलाइन प्रोसेस कर सकता है। बोलकर पूछा गया सवाल अपने आप भेजा जाएगा। जवाब के बाद फिर बोलें। बंद करें से माइक रुकता है। निजी जानकारी न बोलें।');
+}
+function halt5(message=''){
+ session++;talking=false;reading=false;
+ const old=mic;mic=null;
+ if(old)try{old.abort()}catch{}
+ if(utter){utter.onend=utter.onerror=null;utter=null;synth?.cancel()}
+ voiceStatus(message);labels5()
+}
+function read5(text,token){
+ if(!synth||!window.SpeechSynthesisUtterance||!text){halt5(L('Audio unavailable. Read the answer above.','जवाब ऊपर पढ़ें।'));return}
+ const u=new SpeechSynthesisUtterance(text.slice(0,900).replace(/₹/g,' rupees ').replace(/↗/g,''));
+ u.lang=/[\u0900-\u097f]/.test(text)?'hi-IN':'en-IN';u.rate=.96;
+ utter=u;reading=true;voiceStatus(L('Speaking…','जवाब सुनें…'));labels5();
+ u.onend=()=>{if(token!==session||utter!==u)return;utter=null;reading=false;labels5();voiceStatus('');if(talking)setTimeout(()=>listen5(token),350)};
+ u.onerror=()=>{if(token===session&&utter===u)halt5(L('Speech unavailable. Tap Listen to retry.','आवाज़ उपलब्ध नहीं है। फिर सुनें दबाएँ।'))};
+ try{synth.speak(u)}catch{halt5(L('Speech unavailable.','आवाज़ उपलब्ध नहीं है।'))}
+}
+function listen5(token){
+ if(token!==session||!talking||!d.open||document.hidden)return;
+ const rec=new Recognition();mic=rec;rec.lang=$('#language5').value;
+ rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
+ let transcript='';
+ const valid=()=>token===session&&mic===rec&&talking;
+ rec.onstart=()=>{if(valid())voiceStatus(L('Listening…','सुन रहा हूँ…'))};
+ rec.onresult=e=>{if(valid())transcript=Array.from(e.results).map(x=>x[0].transcript).join(' ').trim().slice(0,200)};
+ rec.onerror=e=>{if(valid())halt5(e.error==='not-allowed'||e.error==='service-not-allowed'?L('Mic access blocked. Allow the mic in site settings or type.','माइक की अनुमति दें या टाइप करें।'):L('Voice paused. Check your mic or connection and restart.','माइक या कनेक्शन जाँचें और दोबारा शुरू करें।'))};
+ rec.onend=async()=>{
+ if(!valid())return;mic=null;
+ if(!normalize(transcript)||/^(stop|stop chat|end chat|stop listening|रुको|बंद करो|बस)$/.test(normalize(transcript))){halt5(L('Voice off','माइक बंद'));return}
+ voiceStatus(L('Preparing reply…','जवाब तैयार हो रहा है…'));
+ latestText='';
+ try{await ask(transcript)}catch{if(token===session)halt5(L('Please try again.','फिर कोशिश करें।'));return}
+ if(token===session&&talking)read5(latestText,token)
+ };
+ try{voiceStatus(L('Starting microphone…','माइक चालू हो रहा है…'));rec.start()}catch{halt5(L('Mic unavailable. Try keyboard dictation.','कीबोर्ड का माइक इस्तेमाल करें।'))}
+}
+$('#voice5').onclick=()=>{
+ if(talking){halt5(L('Voice off','माइक बंद'));return}
+ halt5();$('#voicePanel5').hidden=!$('#voicePanel5').hidden;
+ if(!Recognition||!synth){
+ $('#start5').disabled=true;$('#speech5').textContent=L('Voice chat is unavailable here. Use the keyboard mic to enter a question, then tap Listen for audio if supported.','यहाँ वॉइस चैट उपलब्ध नहीं है। कीबोर्ड माइक से सवाल लिखें, फिर सुनें दबाएँ।')
+ }
+};
+$('#start5').onclick=()=>{if(!Recognition||!synth)return;halt5();talking=true;$('#voicePanel5').hidden=true;labels5();listen5(session)};
+$('#hear5').onclick=()=>{if(reading){halt5();return}if(latestText){halt5();read5(latestText,session)}};
+$('#web5').onclick=()=>{const on=!webMode;switchTo(3);if(on)activateWeb5()};
+function activateWeb5(){
+ webMode=true;labels5();log.replaceChildren();note();
+ const row=card(L('Search the web','वेब पर खोजें'),L('Public questions only. Search terms may go to Scaff Search, Wikipedia, GDELT or Crossref. India indicators use World Bank data. Results are excerpts, not verified advice.','केवल सार्वजनिक सवाल पूछें। खोज शब्द Scaff Search, Wikipedia, GDELT या Crossref को भेजे जा सकते हैं। भारत के आँकड़े विश्व बैंक से मिलते हैं। मूल स्रोत जाँचें।'));
+ ['India GDP growth','What is blockchain?','Latest RBI news'].forEach(s=>btn(row,s,()=>ask(s)))
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt5()});
+window.addEventListener('pagehide',()=>halt5());
+root.addEventListener('click',e=>{if((talking||reading)&&e.target.closest('button,a')&&!e.target.closest('#voice5,#hear5'))halt5()},true);
+labels5();
+
+async function publicData(url,ms=6100){
+ const res=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(ms)});
+ if(!res.ok)throw Error();return res.json()
+}
+function publicURL(s){
+ try{const u=new URL(s);if(u.protocol==='https:'&&!u.username&&!u.password&&/^[\w.-]+\.[a-z]{2,}$/i.test(u.hostname)&&!u.port)return u.href}catch{}
+ return ''
+}
+function plain5(t){return String(t||'').replace(/<[^>]*>/g,'').replaceAll('&amp;','&').replaceAll('&#39;',"'").replaceAll('&quot;','"').replace(/\s+/g,' ').trim()}
+async function web5(s,id){
+ const q=normalize(s),t=topic(s)||q;
+ const wait=card('',L('Searching public sources…','सार्वजनिक स्रोतों में खोज जारी है…'));
+ const news=/\b(news|headlines|khabar|samachar)\b|समाचार|खबर/.test(q);
+ const india=has(t,'india')||has(q,'india')||/भारत/.test(q);
+ const query=t.replace(/\b(latest|today|news|headlines|abhi|khabar|samachar)\b|समाचार|खबर|आज/g,' ').trim()||q;
+ const term=query.slice(0,130);
+ const records=[];
+ function collect(title,url,body,via,rank){
+ url=publicURL(url);if(!url||!title)return;
+ const desc=plain5(body);
+ const header=plain5(title);
+ const all=normalize(header+' '+desc);
+ const matches=term.split(/\s+/).filter(w=>w.length>=2&&all.includes(w)).length;
+ if(!matches)return;
+ records.push({title:header.slice(0,145),url,body:desc.slice(0,380)+(desc.length>380?'…':''),via,rank:rank+matches})
+ }
+ try{
+ const indicator=/gdp|gross domestic product/.test(t)&&!/per capita|ppp|quarter|तिमाही|forecast|projection/.test(q)?(/growth|वृद्धि|बढ़/.test(q)?['NY.GDP.MKTP.KD.ZG','India · Real GDP growth','%']:['NY.GDP.MKTP.CD','India · Nominal GDP','USD']):/inflation/.test(t)&&!/forecast|food|core/.test(q)?['FP.CPI.TOTL.ZG','India · Annual CPI inflation','%']:/population|जनसंख्या/.test(q)?['SP.POP.TOTL','India · Population','people']:null;
+ if(india&&indicator&&!news&&!/compare|versus| vs |china|japan|usa|united states/.test(q)){
+ const [code,title,unit]=indicator,year=q.match(/\b(?:19|20)\d{2}\b/)?.[0];
+ try{
+ const url='https://api.worldbank.org/v2/country/IND/indicator/'+code+'?format=json&'+(year?'date='+year:'mrnev=1');
+ const v=(await publicData(url,4400))[1].find(x=>x.countryiso3code==='IND'&&x.indicator.id===code&&typeof x.value==='number'&&(!year||x.date===year));
+ if(id!==turn)return;
+ if(v){
+ const num=new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(v.value);
+ const r=card(title,v.date+' · '+num+(unit==='%'?'%':' '+unit)+'\n'+L('Annual observation for the year shown. No live estimate.','यह दिए हुए साल का वार्षिक आँकड़ा है। लाइव अनुमान नहीं।'),'World Bank · '+code);
+ link(r,'World Bank','https://data.worldbank.org/indicator/'+code+'?locations=IN');link(r,'Data',url);return
+ }
+ }catch{}
+ }
+ if(id!==turn)return;
+ const jobs=[
+ publicData('https://search.scaff.dev/api/search?'+new URLSearchParams({q:news?term+' news':term}),4800).then(data=>data.results.slice(0,8).forEach(x=>collect(x.title,x.url,x.snippet||x.description,'Scaff Search',news?2:4))),
+ ];
+ if(news)jobs.push(publicData('https://api.gdeltproject.org/api/v2/doc/doc?'+new URLSearchParams({query:term.replace(/[^\p{L}\p{M}\d ]/gu,' '),mode:'artlist',format:'json',timespan:'7d',sort:'datedesc',maxrecords:8})).then(data=>data.articles.forEach(x=>collect(x.title,x.url,'','GDELT · '+String(x.seendate||'').slice(0,8).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'),6))));
+ else{
+ const lang=/[\u0900-\u097F]/.test(term)?'hi':'en',base='https://'+lang+'.wikipedia.org';
+ jobs.push(publicData(base+'/w/api.php?'+new URLSearchParams({action:'query',generator:'search',gsrsearch:term,gsrlimit:3,prop:'extracts',exintro:1,explaintext:1,exchars:500,exlimit:3,format:'json',origin:'*'})).then(data=>Object.values(data.query.pages).forEach(x=>{if(x.extract&&!/may refer to/.test(x.extract.slice(0,90)))collect(x.title,base+'/?curid='+Number(x.pageid),x.extract,'Wikipedia',normalize(x.title)===term?7:3-x.index)})));
+ if(!/[\u0900-\u097F]/.test(term))jobs.push(publicData('https://api.crossref.org/works?'+new URLSearchParams({'query.bibliographic':term,rows:3,select:'title,DOI,published,publisher'}),4800).then(data=>data.message.items.forEach(x=>{if(x.DOI)collect(x.title?.[0],'https://doi.org/'+x.DOI,'','Crossref · '+(x.published?.['date-parts']?.[0]?.[0]||'Research'),0)})))
+ }
+ await Promise.allSettled(jobs);if(id!==turn)return;
+ const seen=new Set(),list=records.sort((a,b)=>b.rank-a.rank).filter(x=>{const key=new URL(x.url).hostname;if(seen.has(key))return false;seen.add(key);return true}).slice(0,4);
+ const best=list.find(x=>x.body)||list[0];
+ const r=card(best?.title||L('No matching results','परिणाम नहीं मिला'),best?.body|| (best?L('Open the source below to read the full article.','पूरा लेख पढ़ने के लिए स्रोत खोलें।'):L('I couldn’t retrieve a matching passage. Try a shorter topic or open the search below.','मिलता हुआ अंश नहीं मिला। छोटे शब्दों से दोबारा खोजें।')),best?best.via+L(' · Check the publication date and source',' · तारीख और स्रोत जाँचें'):undefined);
+ if(best)link(r,new URL(best.url).hostname,best.url);
+ list.filter(x=>x!==best).forEach(x=>link(r,x.via+' · '+x.title,x.url));
+ link(r,'Google Search','https://www.google.com/search?q='+encodeURIComponent(s))
+ }finally{wait.parentNode.remove()}
+}
+
 function chatReply(q){
  const hindi=hi||/[\u0900-\u097f]|\b(aap|tum|ap|kya|kaise|kese|kaun|kon|namaste|namaskar|dhanyawad|shukriya|madad|hai|ho|karoge|kya|krte|batao)\b/.test(q);
  const say=(en,hin)=>hindi?hin:en;
@@ -345,7 +479,7 @@ function chatReply(q){
 async function ask(s){
  const q=normalize(s);
  if(!q)return;
- if(/[\u0900-\u097f]/.test(s)&&!hi&&!current){hi=true;switchTo(mode)}
+ if(/[\u0900-\u097f]/.test(s)&&!hi&&!current&&!webMode&&!talking){hi=true;switchTo(mode)}
  const id=++turn;
  if(/(?:\b(?:pin|pan|aadhaar|passport|address|phone number|token|bank account|medical history|email id|my salary)\b|https?:\/\/|[\d -]{10,}\d)|password|private|passphrase|otp|api key|secret|confidential|private notes|पासवर्ड|गोपनीय|@|\d{9,}/i.test(s)){link(card('Privacy',L('Do not share personal details here. Private notes and restricted documents are outside this guide.','निजी जानकारी यहाँ न लिखें। निजी नोट्स और दस्तावेज़ उपलब्ध नहीं हैं।')),'Request project access','#request-project');return}
  add(log,'aside',s);
@@ -353,6 +487,10 @@ async function ask(s){
  if(current){review(current.x,current.i,s);return}
 
  const t=topic(s);
+ if(webMode){
+ if(/\b(buy|sell|invest in|target price)\b|खरीद|बेच/.test(q)){card('Research only',L('I cannot give personal investment advice.','व्यक्तिगत निवेश सलाह उपलब्ध नहीं है।'));return}
+ return web5(s,id)
+ }
  if(direct(t,s))return;
  if(mode===3&&/^([0-9]+(?:[.][0-9]+)?)% (?:of )?([0-9]+(?:[.][0-9]+)?)$/i.test(s.trim())){
  const [x,y]=s.match(/\d+(?:\.\d+)?/g).map(Number);
@@ -389,6 +527,7 @@ async function ask(s){
  try{if(await lookup(q,id)||id!==turn)return;if(await routeAI(s,id)||id!==turn)return;external(s)}finally{wait.parentNode.remove()}
 }
 function switchTo(n){
+ webMode=false;latestText='';$('#voicePanel5').hidden=true;labels5();
  turn++;mode=n;current=null;log.replaceChildren();$('nav').replaceChildren();
  L(['Portfolio','Finance','Interview','Ask anything'],['प्रोफाइल','फाइनेंस','इंटरव्यू','कोई सवाल']).forEach((v,j)=>btn($('nav'),v,()=>switchTo(j)).setAttribute('aria-pressed',String(n===j)));
  $('#lang').textContent=L('हिंदी','English');$('#send').textContent=L('Ask','पूछें');
@@ -402,12 +541,12 @@ function switchTo(n){
  if(n===3)['Japan ki rajdhani kya hai?', 'Who was Albert Einstein?', 'Mehangai kya hoti hai?', 'What is blockchain?', 'ROCE'].forEach(t=>btn(r,t,()=>ask(t)));
  log.scrollTop=0
 }
-function note(){if(mode===3){$('#note').textContent=L('Public topics only · Search terms may go to Wikipedia','सार्वजनिक सवाल ही पूछें · खोज शब्द विकिपीडिया पर जा सकते हैं');return}$('#note').textContent=(ai?L('On-device AI routing','डिवाइस AI'):L('Source search','स्रोत खोज'))+L(' · No private details. Close to clear.',' · निजी जानकारी न दें। बंद करने पर चैट हटेगी।')}
+function note(){if(webMode){$("#note").textContent=L("Public search · Avoid private data","सार्वजनिक खोज · निजी जानकारी न दें");return}if(mode===3){$('#note').textContent=L('Public topics only · Search terms may go to Wikipedia','सार्वजनिक सवाल ही पूछें · खोज शब्द विकिपीडिया पर जा सकते हैं');return}$('#note').textContent=(ai?L('On-device AI routing','डिवाइस AI'):L('Source search','स्रोत खोज'))+L(' · No private details. Close to clear.',' · निजी जानकारी न दें। बंद करने पर चैट हटेगी।')}
 log.addEventListener('click',e=>{if(e.target.closest('button,a'))log.querySelectorAll('.reply').forEach(a=>{if(e.target.closest('article')!==a&&a!==log.lastElementChild)a.classList.add('done')})},true);
 $('#launch').onclick=()=>{d.showModal();switchTo(0);if(innerWidth>600)input.focus()};
-$('#close').onclick=()=>d.close();d.onclose=()=>{turn++;current=null;log.replaceChildren();input.value=''};
-$('#lang').onclick=()=>{hi=!hi;switchTo(mode)};
-$('form').onsubmit=e=>{e.preventDefault();const s=input.value.trim();input.value='';if(s)ask(s)};
+$('#close').onclick=()=>d.close();d.onclose=()=>{halt5();turn++;current=null;log.replaceChildren();input.value=''};
+$('#lang').onclick=()=>{const w=webMode;hi=!hi;$('#language5').value=hi?'hi-IN':'en-IN';switchTo(mode);if(w)activateWeb5()};
+$('form').onsubmit=e=>{e.preventDefault();halt5();const s=input.value.trim();input.value='';if(s)ask(s)};
 d.onclick=e=>{if(e.target===d){const a=d.getBoundingClientRect();if(e.clientX<a.left||e.clientY<a.top||e.clientX>a.right||e.clientY>a.bottom)d.close()}};
 (async()=>{try{ai=await window.LanguageModel?.availability(options)==='available';note()}catch{}})();
 })();
