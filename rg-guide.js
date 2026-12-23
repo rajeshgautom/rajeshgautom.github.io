@@ -13,6 +13,44 @@ main{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 16px 16px;overfl
 footer{padding:11px 14px 13px;border-top:1px solid #294353}form{margin-bottom:7px}input{width:0;flex:1;min-height:44px;border:1px solid #466075;background:#102737;border-radius:12px;padding:10px}input::placeholder{color:#b5cad5}
 @media(max-width:1050px){#launch{bottom:calc(76px + env(safe-area-inset-bottom));right:12px;font-size:13px;padding:10px 13px}}
 @media(max-width:510px){dialog{inset:auto 0 0;width:100%;height:94dvh;border-radius:21px 21px 0 0}input{font-size:16px}footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}strong{font-size:19px}}
+dialog{background:#081824;border-color:#46606b;box-shadow:0 32px 90px #0009}
+header{background:linear-gradient(116deg,#153c45,#0d2231 80%);padding:17px 15px;border-bottom:1px solid #ffd89235}
+header strong{font:normal 24px Georgia,serif;letter-spacing:-.5px;color:#fff4dc}
+header small{font:600 10px/1.7 system-ui;letter-spacing:1.5px;color:#b9d6d5}
+header button{background:#08202a80;border-radius:20px}
+nav{background:#0b202f;padding:9px 10px}
+nav button{font-weight:550}
+nav [aria-pressed=true],#send{background:linear-gradient(115deg,#ffe3ab,#e9bb73)}
+main{position:relative;padding:0 14px 18px;scrollbar-width:thin;scrollbar-color:#335768 transparent}
+article{border:0;position:relative;margin-top:15px;padding:0}
+article:first-child{padding:7px 3px}
+article:not(:first-child){border-radius:4px 17px 17px 17px;background:linear-gradient(145deg,#102c3c,#0c2131);padding:16px;box-shadow:inset 0 0 0 1px #96c4d41a}
+h3{font:normal 24px/1.2 Georgia,serif;color:#ffe5b5;letter-spacing:-.35px}
+p{font:400 15px/1.65 system-ui;color:#e5eef3;margin:10px 0 12px}
+p b{font-weight:600;color:#8fe5d2}
+article small{font-size:12px;line-height:1.45;color:#aec7d2}
+.row{gap:8px;margin-top:13px}.row>*{border-radius:10px;padding:9px 12px;line-height:1.4}
+.row button{background:#183849;border-color:#375264}.row button:hover{background:#204859}
+.row a{border-color:#38605f;font-weight:500;color:#a3eadb}
+article:first-child .row button{flex:1 1 43%;min-height:48px}
+article:first-child .row button:before{content:"↗︎";float:right;margin-left:5px;color:#e5bc78}
+aside{background:#1e535a;border-radius:16px 16px 3px 16px;max-width:87%}
+footer{background:#0d2332}#note{text-align:center;font-size:11px}
+.dots{display:none}
+@keyframes rgPulse{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+@keyframes rgFade{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+@keyframes rgAway{to{visibility:hidden;opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ .reply .dots{display:flex;position:absolute;inset:20px auto auto 17px;gap:6px;align-items:center;color:#e6c58a;font:600 11px system-ui;letter-spacing:1.2px;animation:rgAway .12s .83s both}
+ .dots i{background:#f7cf8b;width:6px;height:6px;border-radius:50%;animation:rgPulse .58s ease-in-out 2}
+ .dots i:nth-child(2){animation-delay:.1s}.dots i:last-child{animation-delay:.2s}
+ .reply h3{animation:rgFade .22s .9s both}
+ .reply p>*{animation:rgFade .17s var(--at) both}
+ .reply small,.reply .row{animation:rgFade .22s var(--end) both}
+ .reply:focus-within *,.reply.done *{animation:none}
+ .reply.done .dots,.reply:focus-within .dots{display:none}
+}
+@media(max-width:370px){header strong{font-size:18px}header small{letter-spacing:.4px}nav button{font-size:12px}article:first-child .row button{flex-basis:100%}}
 </style>
 <button id="launch" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 2Q11 11 20 12Q11 13 10 22Q9 13 0 12Q9 11 10 2M20 0Q20 4 24 5Q20 6 20 10Q19 6 15 5Q19 4 20 0"/></svg>Ask RG</button>
 <dialog aria-label="RG Intelligence"><header><div><strong>RG Intelligence</strong><small>RAJESH GAUTOM · FINANCE 360°</small></div><button id="lang">हिंदी</button><button id="close" aria-label="Close">✕</button></header><nav aria-label="Assistant modes"></nav><main role="log" aria-live="polite"></main><footer><form><input maxlength="200" required autocomplete="off" aria-label="Your question"><button id="send">Ask</button></form><small id="note"></small></footer></dialog>`;
@@ -20,13 +58,38 @@ const d=$('dialog'),log=$('main'),input=$('input'),L=(a,b)=>hi?b:a;
 let hi=false,mode=0,turn=0,bank,role=0,current,ai=false;
 const add=(p,t,value)=>{const el=document.createElement(t);el.textContent=value;p.append(el);return el};
 function card(title,msg,source){
- const a=add(log,'article','');if(title)add(a,'h3',title);if(msg)add(a,'p',msg);if(source)add(a,'small',source);
- const row=add(a,'div','');row.className='row';a.scrollIntoView({block:'start'});return row
+ const reply=log.childElementCount>0&&!!title&&!/^(Searching…|खोज जारी है…)$/.test(msg);
+ const a=add(log,'article','');
+ let end=1100;
+ if(reply){
+  a.className='reply';
+  const dots=add(a,'div','RG');dots.className='dots';dots.setAttribute('aria-hidden','true');
+  for(let i=0;i<3;i++)add(dots,'i','');
+ }
+ if(title)add(a,'h3',title);
+ if(msg&&!reply)add(a,'p',msg);
+ else if(msg){
+  const p=add(a,'p','');
+  const chunks=msg.match(/(?:\S+\s*){1,3}/gu)||[msg];
+  const step=Math.min(104,1750/chunks.length);
+  chunks.forEach((chunk,i)=>{
+   const line=add(p,'span','');line.style.setProperty('--at',Math.round(1030+step*i)+'ms');
+   chunk.split(/(₹[\d,.]+|\d+(?:\.\d+)?%|\b(?:WACC|DCF|FCF|IRR|NPV|EBITDA|EPS|ROE|ROCE|P\/E|FP&A|CAGR)\b)/g).forEach((s,k)=>{
+    if(k%2)add(line,'b',s);else line.append(s)
+   })
+  });
+  end=Math.round(1060+step*chunks.length)
+ }
+ if(source)add(a,'small',source);
+ a.style.setProperty('--end',end+'ms');
+ const row=add(a,'div','');row.className='row';
+ requestAnimationFrame(()=>{if(a.isConnected&&a===log.lastElementChild)log.scrollTop=Math.min(a.offsetTop-14,log.scrollHeight-log.clientHeight)});
+ return row
 }
 function btn(row,label,fn){const b=add(row,'button',label);b.onclick=fn;return b}
 function link(row,label,url){
  if(!url||!(/^(https:\/\/|#|\.\/|interviews\.html)/.test(url)))return;
- const a=add(row,'a',label+' ↗');a.href=url;
+ const a=add(row,'a',label+' ↗︎');a.href=url;
  if(url.startsWith('#'))a.onclick=()=>{d.close();if(location.hash===url)document.getElementById(url.slice(1))?.scrollIntoView()};
  else {a.target='_blank';a.rel='noopener noreferrer'}
  return a
@@ -36,9 +99,9 @@ const entries=[
 ['Rajesh Gautom','about|rajesh|profile|education|mba|bba|degree|university|qualification|who are you|skills|परिचय|पढ़ाई','Rajesh is pursuing an MBA in International Finance at Vivekananda Global University. His GLA University BBA project compared four IT services firms.','राजेश Vivekananda Global University से International Finance में MBA कर रहे हैं। उनके BBA प्रोजेक्ट में चार IT कंपनियों की तुलना है।','#about'],
 ['CV & roles','cv|resume|hire|hiring|available|availability|location|bengaluru|सीवी|रिज्यूमे','Based in Bengaluru. The portfolio lists immediate availability for entry-level finance roles. Choose a CV below.','बेंगलुरु में एंट्री लेवल फाइनेंस भूमिकाओं के लिए तुरंत उपलब्ध। नीचे CV चुनें।','#roles'],
 ['Contact','contact|email|linkedin|connect|reach|संपर्क','Use the public email or LinkedIn link on the contact page.','संपर्क सेक्शन से ईमेल या LinkedIn खोलें।','#contact'],
-['Wipro peer study','wipro|tcs|hcl|peer analysis|विप्रो','This academic project compares Wipro, TCS, Infosys and HCL Technologies on sales growth and cash collection. The full report requires approval.','यह BBA प्रोजेक्ट चार IT कंपनियों की बिक्री की वृद्धि और वसूली की तुलना करता है। पूरी रिपोर्ट के लिए अनुमति चाहिए।','#wipro-project'],
-['Infosys DCF','infosys|dcf|intrinsic value|discounted cash flow|valuation|डीसीएफ','DCF converts expected future cash flows into today’s value. Try a higher discount rate in the Infosys model. With the same positive cash flows and growth, present value falls. This is an educational scenario.','DCF भविष्य के अनुमानित कैश फ्लो की आज की कीमत निकालता है। Infosys मॉडल में बाकी मान समान रखकर डिस्काउंट रेट बढ़ाएँ। वर्तमान मूल्य घटेगा। यह अभ्यास है।','#dcf-sample'],
-['FP&A · Budget vs actual','fp&a|fpa|budget|variance|forecast|बजट','In this illustrative case, operating profit was ₹23 lakh against ₹30 lakh planned. Revenue fell ₹4 lakh short and costs exceeded budget by ₹3 lakh. Together they explain the ₹7 lakh gap.','उदाहरण में ₹30 लाख की जगह ₹23 लाख का परिचालन लाभ हुआ। आय ₹4 लाख कम और खर्च ₹3 लाख अधिक होने से ₹7 लाख का अंतर आया।','#fpa-sample'],
+['Wipro peer study','wipro|tcs|hcl|peer analysis|विप्रो','Rajesh compared Wipro with TCS, Infosys and HCL Technologies.\n\nHe looked at sales CAGR (annualised growth) and how quickly customers paid. This helps separate growth in sales from cash collection.','यह BBA प्रोजेक्ट चार IT कंपनियों की बिक्री की वृद्धि और वसूली की तुलना करता है। पूरी रिपोर्ट के लिए अनुमति चाहिए।','#wipro-project'],
+['Infosys DCF','infosys|dcf|intrinsic value|discounted cash flow|valuation|डीसीएफ','Discounted cash flow (DCF) estimates what future cash flows are worth today.\n\nTry it in the Infosys model. Raise the discount rate from 10% to 12% and keep growth unchanged. The present value falls because each future rupee is worth less today.','DCF भविष्य के अनुमानित कैश फ्लो की आज की कीमत निकालता है। Infosys मॉडल में बाकी मान समान रखकर डिस्काउंट रेट बढ़ाएँ। वर्तमान मूल्य घटेगा। यह अभ्यास है।','#dcf-sample'],
+['FP&A · Budget vs actual','fp&a|fpa|budget|variance|forecast|बजट','FP&A means Financial Planning and Analysis. It helps explain why actual results differ from the budget.\n\nIn this example, operating profit was ₹23 lakh against a ₹30 lakh plan.\n\nUnfavourable variance = ₹4 lakh lower sales + ₹3 lakh higher costs = ₹7 lakh.','उदाहरण में ₹30 लाख की जगह ₹23 लाख का परिचालन लाभ हुआ। आय ₹4 लाख कम और खर्च ₹3 लाख अधिक होने से ₹7 लाख का अंतर आया।','#fpa-sample'],
 ['Project desk','projects?|portfolio|samples|प्रोजेक्ट','Explore the public project summaries and interactive models.','सार्वजनिक प्रोजेक्ट और मॉडल देखें।','#desk'],
 ['Finance library','books?|library|reading|किताब','Search a title or topic to find a lesson from the public study guides.','किताब या विषय का नाम लिखकर पाठ खोजें।','#reading-list'],
 ['Company explorer','companies|company|watchlist|sectors?|कंपनी','Enter a company name or ticker. These profiles are for research practice.','कंपनी का नाम या टिकर लिखें। ये प्रोफाइल अध्ययन के लिए हैं।','#research-watchlist'],
@@ -61,7 +124,7 @@ const words=s=>[...new Set(normalize(s).split(' ').filter(w=>w.length>1&&!/^(how
 const has=(s,v)=>(' '+s+' ').includes(' '+normalize(v)+' ');
 function company(q){return [...(window.explorerData?.stocks||[])].filter(x=>has(q,x.n)||(x.s.length>2&&has(q,x.s))||x.n.length>5&&q.length>=5&&normalize(x.n).startsWith(q)).sort((a,b)=>b.n.length-a.n.length)[0]}
 function companyCard(x,live){
-const r=card(x.n,live?L('I cannot verify live figures here. Check the reporting date on the company or exchange page.','लाइव आँकड़े यहाँ सत्यापित नहीं हैं। कंपनी या एक्सचेंज की रिपोर्ट की तारीख जाँचें।'):x.t+' · '+x.m+'\n'+x.r+'\n\n'+L('Research question','अध्ययन प्रश्न')+' · '+x.q,'Finance 360° · Company Explorer');
+const r=card(x.n,live?L('I cannot verify live figures here. Check the reporting date on the company or exchange page.','लाइव आँकड़े यहाँ सत्यापित नहीं हैं। कंपनी या एक्सचेंज की रिपोर्ट की तारीख जाँचें।'):x.t+' · '+x.m+'\n\n'+L('Revenue driver','आय का स्रोत')+' · '+x.r+'\n\n'+L('Research question','अध्ययन प्रश्न')+' · '+x.q,'Finance 360° · Company Explorer');
 link(r,'Company',x.w);link(r,'Investor relations',x.ir);link(r,'BSE',x.b);link(r,'Explorer','#research-watchlist')
 }
 async function questions(){
@@ -112,9 +175,27 @@ async function lookup(q,id){
  best.filter(a=>a!==m).forEach(a=>btn(r,a.title,()=>draw(a)))}
  draw(best[0]);return true
 }
+const ratios=[
+ ['roe|return on equity','ROE · Return on equity','How much profit did shareholders’ capital earn?','शेयरधारकों की पूँजी पर कितना मुनाफा हुआ?','Net income to common shareholders ÷ Average common equity × 100','₹12 lakh ÷ ₹100 lakh = 12%','A company can lift ROE by borrowing more. Check its debt too.','कर्ज बढ़ने से भी ROE बढ़ सकता है। कर्ज की जाँच करें।'],
+ ['roce|return on capital employed','ROCE · Return on capital employed','How well does a business use long-term capital to generate operating profit?','लंबी अवधि की पूँजी से कितना परिचालन लाभ मिला?','Operating profit (EBIT) ÷ Average capital employed × 100','₹18 lakh ÷ ₹120 lakh = 15%','Here, capital employed means total assets less current liabilities.','यहाँ कुल संपत्ति में से चालू देनदारियाँ घटाकर पूँजी निकाली है।'],
+ ['cagr|compound annual growth rate','CAGR · Annualised growth','What steady annual growth rate would take sales from the first value to the last?','बिक्री को शुरुआती स्तर से अंतिम स्तर तक ले जाने वाली सालाना चक्रवृद्धि दर।','[(End ÷ Start)^(1 ÷ Years) − 1] × 100','₹100 → ₹121 in 2 years = 10% CAGR','Actual growth can vary each year.','हर साल की वास्तविक वृद्धि अलग हो सकती है।'],
+ ['eps|earnings per share','EPS · Earnings per share','Basic EPS tells you how much profit belongs to each ordinary share.','प्रति साधारण शेयर कितनी कमाई हुई?','Profit for ordinary shareholders ÷ Weighted average ordinary shares','₹20 lakh ÷ 5 lakh shares = ₹4 per share','A buyback can increase EPS even if profit stays flat.','शेयर बायबैक से मुनाफा समान रहने पर भी EPS बढ़ सकता है।'],
+ ['fcf|free cash flow','FCF · Free cash flow','How much cash is left after funding operations and capital spending?','कारोबार और पूँजीगत खर्च के बाद कितनी नकदी बची?','Operating cash flow − Capital expenditure','₹80 lakh − ₹30 lakh = ₹50 lakh','Check how the company defines FCF before comparing peers.','तुलना से पहले हर कंपनी की FCF परिभाषा जाँचें।'],
+ ['gross margin|gross profit margin','Gross profit margin','How much of each sale remains after the cost of goods sold?','माल की लागत के बाद बिक्री का कितना भाग बचता है?','(Revenue − Cost of goods sold) ÷ Revenue × 100','(₹100 − ₹65) ÷ ₹100 = 35%','Selling costs and overheads can reduce the final profit.','अन्य खर्चों से अंतिम लाभ कम हो सकता है।'],
+ ['current ratio','Current ratio','Can current assets cover short-term obligations on paper?','क्या चालू संपत्ति से चालू देनदारियाँ पूरी हो सकती हैं?','Current assets ÷ Current liabilities','₹150 lakh ÷ ₹100 lakh = 1.5×','Slow-moving inventory may be difficult to turn into cash.','धीमी बिक्री वाला स्टॉक जल्दी नकदी में नहीं बदलता।'],
+ ['net margin|net profit margin','Net profit margin','How much of each rupee of sales becomes profit after tax?','बिक्री के हर रुपये में कर के बाद कितना लाभ बचा?','Profit after tax ÷ Revenue × 100','₹8 lakh ÷ ₹100 lakh = 8%','Check for one-time gains before comparing years.','तुलना से पहले एक बार के लाभ की जाँच करें।']
+];
+function explainRatio(q){
+ const v=ratios.find(x=>x[0].split('|').some(w=>has(q,w)));
+ if(!v)return false;
+ const r=card(v[1],v[hi?3:2]+'\n\n'+v[4]+'\n'+v[5]+'\n\n'+L('Analyst tip','ध्यान दें')+' · '+v[hi?7:6],L('Illustrative numbers · Simplified formula','काल्पनिक आँकड़े · सरल सूत्र'));
+ link(r,L('Related practice','अभ्यास'), 'interviews.html?v=27&q='+encodeURIComponent(({roe:'equity',roce:'return on capital',fcf:'cash flow','current ratio':'liquidity'})[v[0].split('|')[0]]||v[0].split('|')[0])+'#equity');
+ btn(r,L('More ratios','अन्य अनुपात'),()=>{const panel=card(L('Financial ratios','वित्तीय अनुपात'));ratios.forEach(x=>btn(panel,x[1],()=>ask(x[0].split('|')[0])))});
+ return true
+}
 const options={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};
 const glossary=[
-['wacc','WACC','Weighted average cost of capital combines the return required by equity investors and the after-tax cost of debt. For 60% equity at 12% and 40% debt at 6% after tax, WACC is 9.6%.','इक्विटी और कर के बाद कर्ज की लागत का भारित औसत। उदाहरण में 60% × 12% + 40% × 6% = 9.6%।',1,13],
+['wacc','WACC','WACC is the weighted average cost of capital. It combines the return shareholders expect with the after-tax cost of debt.\n\nExample · 60% equity at 12% and 40% debt at 6% after tax.\nWACC = (0.60 × 12%) + (0.40 × 6%) = 9.6%.','इक्विटी और कर के बाद कर्ज की लागत का भारित औसत। उदाहरण में 60% × 12% + 40% × 6% = 9.6%।',1,13],
 ['ebitda','EBITDA','Earnings before interest, taxes, depreciation and amortisation. It does not show the cash spent on equipment or tied up in inventory.','ब्याज, टैक्स, मूल्यह्रास और अमॉर्टाइजेशन से पहले की कमाई। यह नकद प्रवाह से अलग है।',4,341],
 ['npv','Net present value','Add the present values of all cash inflows and outflows, including the initial cost. Pay ₹100 now, receive ₹121 in two years at a 10% discount rate. NPV = 121 / 1.1² − 100 = ₹0.','सभी नकद आवक और भुगतान की आज की कीमत जोड़ें। आज ₹100 लगाकर दो साल बाद ₹121 मिले तो 10% पर NPV शून्य है।',3,8],
 ['irr','Internal rate of return','IRR is a discount rate at which NPV equals zero. A ₹100 investment returning ₹110 after one year has a 10% IRR.','वह डिस्काउंट रेट जिस पर NPV शून्य हो। आज ₹100 लगाकर एक साल बाद ₹110 मिलने पर IRR 10% है।',3,7],
@@ -163,14 +244,16 @@ async function wiki(s){
 
 
 async function ask(s){
- const q=normalize(s),id=++turn;
+ const q=normalize(s);
  if(!q)return;
  if(/[\u0900-\u097f]/.test(s)&&!hi&&!current){hi=true;switchTo(mode)}
+ const id=++turn;
  if(/password|private|passphrase|otp|api key|secret|confidential|private notes|पासवर्ड|गोपनीय|@|\d{9,}/i.test(s)){link(card('Privacy',L('Do not share personal details here. Private notes and restricted documents are outside this guide.','निजी जानकारी यहाँ न लिखें। निजी नोट्स और दस्तावेज़ उपलब्ध नहीं हैं।')),'Request project access','#request-project');return}
  add(log,'aside',s);
  if(current){review(current.x,current.i,s);return}
  if(/^(hi|hello|hey|namaste|नमस्ते)$/.test(q)){switchTo(mode);return}
  const stock=company(q);
+ if(!stock&&!/latest|today|live|202[0-9]/.test(q)&&words(q).length<=4&&explainRatio(q))return;
  if(/\b(latest|today|current|live|news|now|abhi|aaj|price|quarterly results?|stock quote|jobs|vacanc\w*)\b|आज|ताज़ा|भाव|कीमत/.test(q)){if(stock)companyCard(stock,true);else external(s,true);return}
  if(/\b(buy|sell|recommend|invest in|target price)\b|खरीद|बेच/.test(q)){link(card('Research only',L('I cannot give a personal buy or sell call. Review financial statements and risks.','मैं खरीद या बिक्री की व्यक्तिगत सलाह नहीं देता। वित्तीय विवरण और जोखिम देखें।')),'Explorer','#research-watchlist');return}
  if(/mock|practice|interview|इंटरव्यू/.test(q)){let j=roles.findIndex((v,i)=>has(q,v)||has(q,keys[i]));if(j>=0)role=j;switchTo(2);return}
@@ -196,12 +279,13 @@ function switchTo(n){
  note();
  const r=card(L(['Meet Rajesh','Explore finance','Choose a role','Look up a topic'][n],['राजेश से परिचय','फाइनेंस सीखें','भूमिका चुनें','विषय खोजें'][n]),L(['Explore education, work samples and CVs. Each answer links back to the public portfolio.','Search the study guides or enter a company name. Examples are for learning.','Practise one question at a time. Compare your reasoning with the English booklet.','Try a topic in a few words. If local sources fall short, choose an external search. No live quotes or personal advice.'][n],['शिक्षा, प्रोजेक्ट और CV देखें। उत्तर के साथ स्रोत मिलेगा।','कंपनी या फाइनेंस विषय खोजें। अध्ययन सामग्री अंग्रेज़ी में है।','एक बार में एक सवाल का अभ्यास करें। अंग्रेज़ी बुकलेट से जवाब मिलाएँ।','विषय लिखें। स्थानीय स्रोत पर्याप्त न हों तो बाहरी खोज चुनें। लाइव भाव या निजी सलाह उपलब्ध नहीं हैं।'][n]));
  if(n===0)[0,1,6,10,2].forEach((i,j)=>btn(r,L(['Education','CV & roles','Projects','Certificates','Contact'][j],['शिक्षा','सीवी','प्रोजेक्ट','प्रमाणपत्र','संपर्क'][j]),()=>show(i)));
- if(n===1)['Infosys DCF','FP&A','Asian Paints','WACC','The Psychology of Money'].forEach(t=>btn(r,t,()=>ask(t)));
+ if(n===1)['Infosys DCF','FP&A','Asian Paints','WACC','ROCE','Free cash flow','The Psychology of Money'].forEach(t=>btn(r,t,()=>ask(t)));
  if(n===2)roles.forEach((v,i)=>btn(r,v,()=>{role=i;practice()}));
  if(n===3)['Wipro business','Operating margin','India GDP latest'].forEach(t=>btn(r,t,()=>ask(t)));
  log.scrollTop=0
 }
 function note(){$('#note').textContent=(ai?L('On-device AI routing','डिवाइस AI'):L('Source search','स्रोत खोज'))+L(' · No private details. Close to clear.',' · निजी जानकारी न दें। बंद करने पर चैट हटेगी।')}
+log.addEventListener('click',e=>{if(e.target.closest('button,a'))log.querySelectorAll('.reply').forEach(a=>{if(e.target.closest('article')!==a&&a!==log.lastElementChild)a.classList.add('done')})},true);
 $('#launch').onclick=()=>{d.showModal();switchTo(0);if(innerWidth>600)input.focus()};
 $('#close').onclick=()=>d.close();d.onclose=()=>{turn++;current=null;log.replaceChildren();input.value=''};
 $('#lang').onclick=()=>{hi=!hi;switchTo(mode)};
