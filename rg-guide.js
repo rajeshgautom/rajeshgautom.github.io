@@ -94,7 +94,7 @@ const links = {
 };
 function addLink(box,key){
  const [url,en,hi] = links[key];
- if(url.startsWith('#') ? !document.querySelector(url) : !document.querySelector('a[href="'+url+'"]')) return;
+ if(url.startsWith('#') ? !document.querySelector(url) : !(key==='general'||document.querySelector('a[href="'+url+'"]'))) return;
  const a = document.createElement('a');
  a.href=url;
  if(/\.(pdf|xlsx)$/i.test(url))a.download='';
@@ -108,9 +108,9 @@ function addLink(box,key){
 function answer(key){
  const about=read('#professional-summary'), education=read('#about .education-list'), acca=read('#acca-exemptions');
  const tools=read('#about .profile-grid'), desk=read('#desk'), model=read('#dcf-sample'), fpa=read('#fpa-sample');
- const mba=about.includes('I’m pursuing an MBA in International Finance at Vivekananda Global University.') && education.includes('MBA in International Finance (Integrated with ACCA) Vivekananda Global University · Expected 2028');
+ const mba=about.includes('I’m pursuing an MBA in International Finance at Vivekananda Global University.') && education.includes('MBA in International Finance (Integrated with ACCA) Vivekananda Global University · Expected 20');
  const profile=about.includes('I’m based in Bengaluru and available immediately for entry-level roles in equity research, valuation, FP&A and corporate finance.');
- const dcf=model.includes('Discount rate') && model.includes('Terminal growth') && model.includes('Infosys · Discounted cash flow') && model.includes('The model assumes 6% annual growth for five years, year-end discounting, and a perpetual-growth terminal value.');
+ const dcf=model.includes('Discount rate') && model.includes('Terminal growth') && model.includes('Infosys · Discounted cash flow') && /assumes [0-9.]+% annual growth for five years/.test(model);
  const wipro=about.includes('For my BBA project at GLA University, I compared Wipro with three IT services peers.');
  const budget=fpa.includes('Illustrative scenario.') && fpa.includes('Lower revenue contributed ₹4 lakh and higher costs contributed ₹3 lakh to the profit shortfall.');
  const lines=[],refs=[];
@@ -150,7 +150,7 @@ function answer(key){
  case 'returns':return entry(npv&&irr&&required,'excel','Equipment appraisal at '+required+' required return · NPV '+npv+' · IRR '+irr,'उपकरण निवेश में अपेक्षित रिटर्न '+required+' · NPV '+npv+' · IRR '+irr,'Equipment investment ka required return '+required+' · NPV '+npv+' · IRR '+irr);
  case 'hedge':return entry(F.includes('85.20')&&F.includes('100,000')&&F.includes('90 days'),'fx','The example covers a USD 100,000 receipt in 90 days at an assumed forward rate of ₹85.20 per USD.','उदाहरण में 90 दिन बाद मिलने वाले USD 100,000 के लिए ₹85.20 प्रति डॉलर की फॉरवर्ड दर मानी है।','Example mein 90 din baad USD 100,000 milne hain. Forward rate ₹85.20 per USD maana hai.');
  case 'cert':{
- const list=publicTitles('#certifications h3').slice(0,12).join(' · ');
+ const list=publicTitles('#certifications h3').join(' · ');
  return entry(list,'cert','Selected course credentials\n'+list,'चुनिंदा कोर्स प्रमाणपत्र\n'+list,'Kuch course certificates\n'+list)}
  case 'books':case 'notes':case 'directory':case 'interview':{
  const caption={books:['Open the finance library to choose a book and lesson.','किताब और पाठ चुनने के लिए लाइब्रेरी खोलें।','Book aur lesson ke liye library kholiye.'],notes:['Explore Rajesh’s public finance notes.','राजेश के सार्वजनिक फाइनेंस नोट्स देखें।','Rajesh ke public finance notes dekhiye.'],directory:['Browse companies and sectors. A saved company may still be awaiting research.','कंपनियाँ और सेक्टर देखें। सूची में होने का अर्थ शोध पूरा होना नहीं है।','Companies aur sectors dekhiye. Saved company ka research pending bhi ho sakta hai.'],interview:['Choose a role for 500 interview questions with answers.','500 सवाल और जवाब देखने के लिए एक भूमिका चुनें।','500 interview questions aur answers ke liye role chuniye.']};
@@ -161,14 +161,14 @@ function answer(key){
  case 'about':
  case 'roles':
  title='Rajesh Gautom';
- fact(key==='about' && mba,'Rajesh is pursuing an MBA in International Finance at Vivekananda Global University, expected in 2028.','राजेश विवेकानंद ग्लोबल यूनिवर्सिटी से इंटरनेशनल फाइनेंस में MBA कर रहे हैं। पढ़ाई 2028 में पूरी होने की उम्मीद है।','Rajesh Vivekananda Global University se International Finance mein MBA kar rahe hain. Completion 2028 mein expected hai.');
+ fact(key==='about' && mba && year,'Rajesh is pursuing an MBA in International Finance at Vivekananda Global University, expected in '+year+'.','राजेश विवेकानंद ग्लोबल यूनिवर्सिटी से इंटरनेशनल फाइनेंस में MBA कर रहे हैं। पढ़ाई '+year+' में पूरी होने की उम्मीद है।','Rajesh Vivekananda Global University se International Finance mein MBA kar rahe hain. Completion '+year+' mein expected hai.');
  fact(profile,'Based in Bengaluru, he is available immediately for entry-level roles in equity research, valuation, FP&A and corporate finance.','वे बेंगलुरु में हैं और इक्विटी रिसर्च, वैल्यूएशन, FP&A और कॉर्पोरेट फाइनेंस में शुरुआती भूमिकाओं के लिए तुरंत उपलब्ध हैं।','Woh Bengaluru mein hain aur equity research, valuation, FP&A aur corporate finance ke entry-level roles ke liye turant available hain.');
  refs.push('about','roles','cv');break;
  case 'education':
  case 'bba':
  title=tr('Education','पढ़ाई','Padhai');
  if(key==='education'){
- fact(mba,'The ACCA-integrated MBA in International Finance at Vivekananda Global University is expected to finish in 2028.','विवेकानंद ग्लोबल यूनिवर्सिटी में ACCA से जुड़ा इंटरनेशनल फाइनेंस MBA 2028 में पूरा होने की उम्मीद है।','Vivekananda Global University ka ACCA-integrated MBA in International Finance 2028 mein complete hone ki ummeed hai.');
+ fact(mba&&year,'The ACCA-integrated MBA in International Finance at Vivekananda Global University is expected to finish in '+year+'.','विवेकानंद ग्लोबल यूनिवर्सिटी में ACCA से जुड़ा इंटरनेशनल फाइनेंस MBA '+year+' में पूरा होने की उम्मीद है।','Vivekananda Global University ka ACCA-integrated MBA in International Finance '+year+' mein complete hone ki ummeed hai.');
  const eligible=mba && acca.includes('Up to 9 exams') && acca.includes('Exemptions depend on completing the eligible programme and ACCA confirming the applicable exams.');
  fact(eligible,'Up to 9 ACCA exam exemptions are possible, subject to programme completion and ACCA confirmation. The page does not confirm an ACCA qualification.','कोर्स पूरा होने और ACCA की पुष्टि पर अधिकतम 9 परीक्षाओं में छूट मिल सकती है। पेज पर ACCA योग्यता पूरी होने की पुष्टि नहीं है।','Course complete hone aur ACCA ki confirmation par 9 tak exams mein chhoot mil sakti hai. ACCA qualification complete hone ki pushti nahi hai.');
  refs.push('acca');
@@ -187,7 +187,7 @@ function answer(key){
  if(key!==id && key!=='projects' && !(key==='models' && ['dcf','excel','fpa'].includes(id)))return;
  refs.push(id);fact(ok,...text);
  };
- show('dcf',dcf,'Infosys DCF uses a 6% annual growth assumption for five years. Change the discount rate and terminal growth to test the valuation.','इन्फोसिस DCF में पाँच साल के लिए सालाना 6% वृद्धि मानी गई है। डिस्काउंट रेट और टर्मिनल ग्रोथ बदलकर असर देखें।','Infosys DCF mein 5 saal ke liye 6% annual growth maani gayi hai. Discount rate aur terminal growth badal kar valuation check karein.');
+ show('dcf',dcf,'Infosys DCF uses a '+growth+' annual growth assumption for five years. Change the discount rate and terminal growth to test the valuation.','इन्फोसिस DCF में पाँच साल के लिए सालाना '+growth+' वृद्धि मानी गई है। डिस्काउंट रेट और टर्मिनल ग्रोथ बदलकर असर देखें।','Infosys DCF mein 5 saal ke liye '+growth+' annual growth maani gayi hai. Discount rate aur terminal growth badal kar valuation check karein.');
  show('excel',read('#excel-model h3')==='Capital Budgeting & Investment Appraisal','The Excel case covers capital budgeting and investment appraisal.','एक्सेल केस में पूंजी बजट और निवेश का मूल्यांकन है।','Excel case mein capital budgeting aur investment appraisal dekhiye.');
  show('fpa',budget,'In the FP&A practice case, lower revenue explains ₹4 lakh of the profit shortfall and higher costs explain ₹3 lakh.','FP&A अभ्यास में कम बिक्री से ₹4 लाख और बढ़ी लागत से ₹3 लाख का लाभ कम हुआ।','FP&A practice case mein kam revenue se ₹4 lakh aur zyada costs se ₹3 lakh ka profit gap aaya.');
  show('wipro',wipro,'The BBA project compares Wipro with three IT services peers.','BBA प्रोजेक्ट में विप्रो की तुलना तीन अन्य आईटी सेवा कंपनियों से की गई है।','BBA project mein Wipro ka comparison teen IT services companies se hai.');
@@ -297,7 +297,7 @@ function reply(raw,forced){
  const score=read('#semester-cards li:nth-child('+sem[1]+') strong');
  return [/^\d{1,2}\.\d{1,2}$/.test(score)?msg(tr('Semester ','सेमेस्टर ','Semester ')+sem[1]+' · SPI '+score+' / 10',['results']):msg(tr('The semester score is unavailable.','इस सेमेस्टर का अंक उपलब्ध नहीं है।','Is semester ka score available nahi hai.'),['results'])];
  }
- if(/nism|sebi/.test(q)&&read('#certifications').includes('National Financial Literacy Quiz'))return [msg(tr('The portfolio lists college-round participation in the NISM & SEBI National Financial Literacy Quiz 2026. This does not confirm a NISM professional certification.','यह NISM और SEBI के 2026 क्विज़ के कॉलेज राउंड में भागीदारी है। पेशेवर प्रमाणन की पुष्टि नहीं है।','2026 NISM aur SEBI quiz ke college round mein participation tha. Professional certification confirm nahi hai.'),['cert'])];
+ if(/nism|sebi/.test(q)&&read('#certifications').includes('National Financial Literacy Quiz 2026'))return [msg(tr('The portfolio lists college-round participation in the NISM & SEBI National Financial Literacy Quiz 2026. This does not confirm a NISM professional certification.','यह NISM और SEBI के 2026 क्विज़ के कॉलेज राउंड में भागीदारी है। पेशेवर प्रमाणन की पुष्टि नहीं है।','2026 NISM aur SEBI quiz ke college round mein participation tha. Professional certification confirm nahi hai.'),['cert'])];
  if(/mentor|supervisor|guide[d]? by/.test(q)&&(/wipro|विप्रो/.test(q)||previous==='wipro')&&read('#wipro-project').includes('guidance of Dr. Sabara Ahmed'))return [msg(tr('Dr. Sabara Ahmed guided the Wipro BBA project.','डॉ. सबारा अहमद ने विप्रो प्रोजेक्ट का मार्गदर्शन किया।','Dr. Sabara Ahmed ne Wipro BBA project guide kiya.'),['wipro'])];
  if(/\bfcf\b|free cash flow/.test(q)&&(/infosys|dcf/.test(q)||previous==='dcf')){
  const m=read('#dcf-sample').match(/reported (FY\d{4}) free cash flow of (₹[\d,]+ crore)/);
@@ -386,9 +386,341 @@ function reply(raw,forced){
  return output;
 }
 
+
+// Same-origin, on-demand document reader for the public portfolio's known file layouts.
+// Only fixed filenames are fetched. No query text, PDF actions or spreadsheet macros are sent or run.
+links.master=['./Rajesh-Gautom-Master-CV.pdf','Master CV · PDF'];
+links.general=['./Rajesh-Gautom-CV.pdf','General CV · PDF'];
+links.india=['India-100-Companies-Analysis-Workbook.pdf','Company workbook · PDF'];
+const publicDocs=new Set(['sheet','plan','india','general','master',...roles.map(r=>'cv'+r[0])]);
+let documentCache=new Map(),session=0,activeDoc='',recentProjects=[];
+const latin=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return s};
+const requireData=x=>{if(!x)throw Error('Unsupported document structure')};
+async function unzipBytes(bytes,format){
+ const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format)).getReader();
+ let parts=[],size=0;
+ for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>2000000){await reader.cancel();throw Error('size')}parts.push(value)}
+ return new Uint8Array(await new Blob(parts).arrayBuffer());
+}
+function from85(s){
+ const out=[];let n=0,count=0;
+ for(const ch of s.split('~')[0].replace(/\s/g,'')){
+ if(ch==='z'&&!count){out.push(0,0,0,0);continue}
+ const v=ch.charCodeAt(0)-33;requireData(v>=0&&v<85);n=n*85+v;
+ if(++count===5){out.push(n>>>24,n>>>16&255,n>>>8&255,n&255);n=count=0}
+ }
+ if(count){for(let i=count;i<5;i++)n=n*85+84;out.push(...[n>>>24,n>>>16&255,n>>>8&255,n&255].slice(0,count-1))}
+ return new Uint8Array(out)
+}
+async function pdfIndex(bytes,india){
+ const src=latin(bytes);requireData(src.startsWith('%PDF-'));
+ const chunks=[],pages=[];
+ const streams=/\bstream\r?\n/g;
+ let match;
+ while((match=streams.exec(src))){
+ const end=src.indexOf('endstream',streams.lastIndex);if(end<0)break;
+ const head=src.slice(src.lastIndexOf('<<',match.index),match.index);
+ let data=bytes.subarray(streams.lastIndex,streams.lastIndex+Number(head.match(/\/Length\s*(\d+)/)?.[1]||end-streams.lastIndex));streams.lastIndex=end+9;
+ if(/Image|FontFile|Length1|DCTDecode/.test(head))continue;
+ try{
+ if(head.includes('ASCII85Decode'))data=from85(latin(data));
+ if(head.includes('FlateDecode'))data=await unzipBytes(data,'deflate');
+ const text=latin(data);if(!text.includes('BT'))continue;
+ const pieces=Array.from(text.matchAll(/\(((?:\\.|[^\\()])*)\)\s*Tj/g),m=>m[1].replace(/\\([0-7]{1,3}|.)/g,(_,x)=>/^\d/.test(x)?String.fromCharCode(parseInt(x,8)):x).replace(/[\x00-\x1f\x7f-\x9f]/g,' ').trim());
+ if(!india)for(const hex of text.matchAll(/<([0-9a-fA-F]{2,700})>\s*Tj/g))pieces.push(hex[1].replace(/../g,pair=>String.fromCharCode(parseInt(pair,16))));
+ if(india&&pieces[0]?.startsWith('COMPANY DIRECTORY')){
+ const kind=pieces[2].match(/B2[BCG]|Hybrid/i)?.[0],page=Number(pieces[5]);
+ if(!kind||!page)continue;
+ for(let j=9;j<pieces.length;j++){
+ if(!/^\d{3}$/.test(pieces[j]))continue;
+ let k=j+1;while(k<pieces.length&&!/^\d{3}$/.test(pieces[k]))k++;
+ const row=pieces.slice(j+1,k);
+ if(row.length<3)continue;
+ const name=row[0].replace(/Nestl +India/,'Nestle India').replace(/Divi +s/,'Divis'),question=row.slice(2).join(' ').replace('phone sells for  20,000','phone sells for ₹20,000').replace(/\s+/g,' ');
+ if(!/^[A-Za-z0-9 &().,'/-]{2,65}$/.test(name)||!question.endsWith('?')||question.length>240||/@|\d{5}|phone number|address|street|\+91/i.test(name+question))continue;
+ pages.push({id:pieces[j],name,kind,page,question});
+ }
+ }else if(!india)chunks.push(...pieces);
+ }catch{continue}
+ }
+ if(india){requireData(pages.length>0);return pages}
+ const txt=chunks.join(' ').replace(/FP\s*&\s*A/g,'FP&A').replace(/\s+/g,' ');
+ requireData(/RAJESH GAUTOM/i.test(txt)&&/Education/.test(txt));
+ // Keep only recognised professional terms. Never copy raw resume lines into a response.
+ const list=(part,terms)=>terms.filter(term=>part.toLowerCase().includes(term.toLowerCase()));
+ const skills=txt.split(/(?:Technical )?Skills/i).at(-1).split(/Selected Certif/i)[0];
+ const cert=txt.split(/Selected Certifications/i)[1]||'';
+ const work=(txt.split(/(?:Academic|Selected) Projects/i)[1]||'').split(/(?:Technical )?Skills/i)[0];
+ return {skills:list(skills,['Excel','Power BI','PivotTables','XLOOKUP','SUMIFS','DCF','NPV','IRR','three-statement modelling','capital budgeting','peer benchmarking','financial statement analysis','comparable company valuation','variance analysis','forecasting']),
+ cert:list(cert,['Advance Excel Course','Power BI Crash Course','TDS Accounting and Taxation','Accounting & Taxation Course','Industrial Training Masterclass','Tally Prime']),
+ work:list(work,['Wipro','Infosys','FP&A','Capital Budgeting']),
+ edu:list(txt,['MBA in International Finance','Vivekananda Global University','BBA in Finance','GLA University']),
+ year:txt.match(/Expected (20\d\d)/i)?.[1]};
+}
+async function sheetIndex(b,id){
+ const view=new DataView(b.buffer,b.byteOffset,b.byteLength),u=i=>view.getUint32(i,true),v=i=>view.getUint16(i,true);
+ const xml={};let p=b.length-22;
+ while(p>0&&u(p)!==0x06054b50)p--;
+ requireData(p>0&&v(p+10)<150);
+ for(let i=u(p+16);i<p&&u(i)===0x02014b50;){
+ const file=latin(b.subarray(i+46,i+46+v(i+28))),start=u(i+42),mode=v(i+10),size=u(i+20);
+ i+=46+v(i+28)+v(i+30)+v(i+32);
+ if(!['xl/worksheets/sheet1.xml','xl/sharedStrings.xml'].includes(file))continue;
+ const j=start+30+v(start+26)+v(start+28);
+ let data=b.subarray(j,j+size);
+ if(mode===8)data=await unzipBytes(data,'deflate-raw');else requireData(mode===0);
+ const s=new TextDecoder().decode(data);requireData(!/<!DOCTYPE/i.test(s));
+ xml[file]=new DOMParser().parseFromString(s,'application/xml');
+ }
+ const all=(n,tag)=>Array.from(n?.getElementsByTagNameNS('*',tag)||[]);
+ const words=all(xml['xl/sharedStrings.xml'],'si').map(n=>n.textContent);
+ const cells={};
+ for(const node of all(xml['xl/worksheets/sheet1.xml'],'c')){
+ const ref=node.getAttribute('r'),val=all(node,'v')[0]?.textContent,formula=all(node,'f')[0]?.textContent;
+ cells[ref]=formula?'='+formula:node.getAttribute('t')==='s'?words[Number(val)]:node.getAttribute('t')==='inlineStr'?node.textContent:node.getAttribute('t')==='str'?val:Number(val);
+ }
+ const expected=id==='sheet'?{A2:/free cash flow/i,A3:/growth/i,A4:/discount/i,A5:/terminal/i}:{A6:/Revenue/,A7:/Operating costs/,A8:/Operating profit/,A17:/Revenue/,A18:/costs/i};
+ for(const [ref,re] of Object.entries(expected))requireData(re.test(cells[ref]));
+ const safe={};
+ for(const [ref,val] of Object.entries(cells)){
+ if(Number.isFinite(val)&&Math.abs(val)<1e7)safe[ref]=val;
+ else if(typeof val==='string'&&/^=[A-Z0-9^$()*+,:./=" -]{1,135}$/.test(val)&&!/\d{7}/.test(val)&&!/[A-Z]{2,}\(/.test(val.replace(/NPV\(|SUM\(|IF\(/g,'')))safe[ref]=val;
+ }
+ return safe;
+}
+async function loadDoc(id){
+ requireData(publicDocs.has(id));
+ const file=links[id][0],url=new URL(file,location.href);
+ requireData(url.origin===location.origin&&(!['sheet','plan','india','master'].includes(id)||document.querySelector('a[href="'+file+'"]')));
+ if(!documentCache.has(id)){
+ const work=fetch(url,{credentials:'omit',cache:'no-cache',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)}).then(async r=>{
+ requireData(r.ok&&Number(r.headers.get('content-length'))<3000000);
+ const bytes=new Uint8Array(await r.arrayBuffer());requireData(bytes.length<3000000);
+ return file.endsWith('.pdf')?pdfIndex(bytes,id==='india'):sheetIndex(bytes,id);
+ });
+ documentCache.set(id,work);
+ }
+ return documentCache.get(id);
+}
+
+function sheetResponse(c,id,q){
+ const d=id==='sheet',label=d?'Infosys DCF':'FP&A',refs=[d?'dcf':'fpa',id];
+ const out=(body)=>msg(label+' · '+body,refs);
+ const pct=x=>Number((x*100).toFixed(3))+'%';
+ const cell=q.match(/\b([a-f]\d{1,2})\b/i)?.[1].toUpperCase();
+ if(cell){
+ if(!Object.hasOwn(c,cell))return unknown();
+ return out(cell+'  '+c[cell]);
+ }
+ if(/which cell|cell reference|कौन सा सेल/.test(q)&&!cell)return out(d?'B2 · FCF\nB3 · Growth\nB4 · Discount rate\nB5 · Terminal growth\nB6 · Forecast PV\nB7 · Terminal PV\nB8 · Total PV':'B6:C8 · Budget vs actual\nB11:B14 · Profit bridge\nC17:C18 · Growth\nD19 · Profit forecast');
+ const formulas=/formula|calculate|calculation|computed|how (?:is|was|did|does)|फॉर्मूला|सूत्र|nikal|kaise/.test(q);
+ function showCells(label,keys){
+ requireData(keys.every(k=>typeof c[k]==='string'));
+ return out(label+'\n'+keys.map(k=>k+'  '+c[k]).join('\n'))
+ }
+ if(d){
+ const {B2:fcf,B3:g,B4:r,B5:t}=c;
+ requireData([fcf,g,r,t].every(Number.isFinite)&&r>t&&r<1&&r>0&&Math.abs(g)<1&&Math.abs(t)<1);
+ if(formulas){
+ if(/terminal/.test(q))return showCells(tr('Discounted terminal value','टर्मिनल वैल्यू का वर्तमान मूल्य','Terminal value ka present value'),['B7']);
+ if(/projection|projected|year 1/.test(q))return showCells(tr('First forecast year','पहले वर्ष का अनुमान','Pehle saal ka estimate'),['B12']);
+ return showCells(tr('PV of forecast, terminal value and total','अनुमानित नकदी प्रवाह, अंतिम मूल्य और कुल','Forecast, terminal value aur total'),['B6','B7','B8']);
+ }
+ if(/sensitivity|scenario|what if|instead|change .*rate|बदल/.test(q)){
+ requireData(c.B12==='=$B$2*(1+$B$3)^B11'&&c.F12==='=$B$2*(1+$B$3)^F11');
+ const rates=[...q.matchAll(/(\d+(?:\.\d+)?)\s*%/g)].map(x=>Number(x[1])/100);
+ const values=[];
+ for(const i of [16,17,18])for(const j of ['B','C','D']){
+ const discount=c['A'+i],term=c[j+'15'];
+ if(typeof c[j+i]!=='string'||!c[j+i].startsWith('=NPV(')||!(discount>term)||!rates.every(x=>x===discount||x===term))continue;
+ const final=fcf*(1+g)**5;
+ const value=Array.from({length:5},(_,k)=>fcf*((1+g)/(1+discount))**(k+1)).reduce((a,b)=>a+b,0)+final*(1+term)/(discount-term)/(1+discount)**5;
+ values.push(j+i+' · '+pct(discount)+' / '+pct(term)+' → ₹'+Math.round(value).toLocaleString('en-US')+' crore');
+ }
+ if(!values.length)return msg(tr('That rate combination is outside the workbook table.','यह दर संयोजन तालिका में नहीं है।','Yeh rate combination table mein nahi hai.'),refs);
+ return out(tr('Recalculated PV · discount / terminal growth','गणना से वर्तमान मूल्य · डिस्काउंट / स्थायी वृद्धि','Calculated PV · discount / terminal growth')+'\n'+values.join('\n'));
+ }
+ return out(tr('Workbook assumptions','वर्कबुक के अनुमान','Workbook ke inputs')+'\nB2 · FCF ₹'+fcf.toLocaleString('en-US')+' crore\nB3 · '+tr('Annual growth','वार्षिक वृद्धि','Saalana growth')+' '+pct(g)+'\nB4 · Discount '+pct(r)+'\nB5 · Terminal growth '+pct(t));
+ }
+ if(formulas){
+ if(/variance|bridge|shortfall|gap/.test(q))return showCells(tr('Revenue effect, cost effect, total and reconciliation','आय, खर्च, कुल अंतर और मिलान','Revenue, cost, total aur reconciliation'),['B11','B12','B13','B14']);
+ return showCells(tr('Forecast revenue, costs and profit','अनुमानित आय, खर्च और लाभ','Forecast revenue, costs aur profit'),['D17','D18','D19']);
+ }
+ const {B6:a,C6:b,B7:e,C7:f,C17:g,C18:h}=c;
+ requireData([a,b,e,f,g,h].every(Number.isFinite)&&c.D17==='=B17*(1+C17)'&&c.D18==='=B18*(1+C18)'&&c.D19==='=D17-D18');
+ return out(tr('Illustrative figures in ₹ lakh','अभ्यास के आँकड़े, ₹ लाख में','Practice figures ₹ lakh mein')+'\n'+tr('Budget → Actual','बजट → वास्तविक','Budget → Actual')+'\n'+tr('Revenue','आय','Revenue')+' '+a+' → '+b+'\n'+tr('Costs','खर्च','Costs')+' '+e+' → '+f+'\n'+tr('Profit','लाभ','Profit')+' '+(a-e)+' → '+(b-f)+'\nC17 / C18 · '+pct(g)+' / '+pct(h)+'\nD19 · '+tr('Calculated profit forecast','अनुमानित लाभ','Profit forecast')+' ₹'+(b*(1+g)-f*(1+h)).toFixed(2)+' lakh');
+}
+function workbookResponse(rows,q){
+ const out=s=>msg(s,['india','directory']);
+ const group=q.match(/\b(b2b|b2c|b2g|hybrid)\b/i)?.[1].toLowerCase();
+ const hits=rows.filter(r=>!group||r.kind.toLowerCase()===group);
+ const target=hits.find(r=>q.includes(r.name.toLowerCase())||r.name.toLowerCase().split(/[\s(]+/).some(w=>w.length>=4&&!['india','bank','limited','industries','services','company','financial','technologies','finance','business'].includes(w)&&q.split(/\W+/).includes(w))||r.name.includes('(TCS)')&&/\btcs\b/.test(q)||q.includes('#'+r.id));
+ if(target){
+ 
+ return out(target.name+' · '+target.kind+' · '+tr('page','पृष्ठ','page')+' '+target.page+'\n'+tr('Study question','अध्ययन प्रश्न','Study question')+' · '+target.question)
+ }
+ if(group&&hits.length)return out(hits[0].kind+' · '+hits.length+' '+tr('companies','कंपनियाँ','companies')+' · '+tr('pages','पृष्ठ','pages')+' '+hits[0].page+'–'+hits.at(-1).page+'\n'+hits.slice(0,6).map(r=>r.name).join(' · '));
+ return out(tr('Research workbook · companies by business model','अध्ययन वर्कबुक · बिज़नेस मॉडल के अनुसार कंपनियाँ','Research workbook · business model ke hisaab se companies')+'\n'+[...new Set(rows.map(x=>x.kind))].map(k=>k+' '+rows.filter(x=>x.kind===k).length).join(' · '));
+}
+function cvResponse(data,id,q){
+ const asksWork=/project|case stud|examples|sample|प्रोजेक्ट/.test(q),asksSkills=/skill|tool|excel|power bi|स्किल|कौशल/.test(q),asksCert=/certif|credential|प्रमाण/.test(q),asksEdu=/educat|mba|bba|qualification|पढ़ाई/.test(q);
+ const all=!(asksWork||asksSkills||asksCert||asksEdu),lines=[];
+ const row=(label,list)=>{if(list.length)lines.push(label+' · '+list.join(', '))};
+ if(all||asksEdu)row(tr('Education','शिक्षा','Padhai'),data.edu.concat(data.year?tr('MBA expected ','MBA अपेक्षित ','MBA expected ')+data.year:[]));
+ if(all||asksWork)row(tr('Projects','प्रोजेक्ट','Projects'),data.work);
+ if(all||asksSkills)row(tr('Skills','कौशल','Skills'),data.skills);
+ if(all||asksCert)row(tr('Selected courses','चुनिंदा कोर्स','Selected courses'),data.cert);
+ if(!lines.length)return unknown();
+ return msg(links[id][1].trim()+' · '+tr('page 1','पृष्ठ 1','page 1')+'\n'+lines.join('\n'),[id,'cv']);
+}
+const restricted=/phone|address|mobile|number(?!s| of)|personal (?:details|no)|private|passport|confidential|password|contact|linkedin|whatsapp|salary|email|aadhaar|ghar|pata\b|फोन|नंबर|निजी|पता|संपर्क|@|\d{8}/i;
+function routeDoc(q){
+ if(restricted.test(q)||/job description|\bjd\b|we need|must have|hiring|requirements?:|salary|experience|internship|why hire/.test(q))return '';
+ const isCV=/\b(?:cv|resume|résumé)\b|सीवी|रिज्यूमे/.test(q);
+ const isSheet=/xlsx|spreadsheet|workbook|formula|cell\b|\b[a-f]\d{1,2}\b|sensitivity|scenario|what if|वर्कबुक|सूत्र|फॉर्मूला/.test(q);
+ const fpa=/fp\s*(?:&|and|n)?\s*a\b|variance|profit forecast|एफपी/.test(q);
+ const dcf=/infosys|\bdcf\b|discount rate|terminal (?:value|growth)|डीसीएफ/.test(q);
+ if(isCV&&/summar|inside|from|contain|list|skills?|tools?|certif|education|projects? (?:on|in|from)|master|general|what.s in|सारांश/.test(q)&&!/and projects|projects and|and location/.test(q)){
+ const role=roles.find(r=>r[2].test(q));
+ return role?'cv'+role[0]:/general/.test(q)?'general':'master';
+ }
+ if(isCV)return '';
+ if(/\bpdf\b/.test(q)&&/skills|resume|qualifications|certif/.test(q))return 'master';
+ if(/100 (?:indian )?compan|company workbook|india workbook|b2b|b2c|b2g|hybrid companies|company (?:study )?question|कंपनियों की वर्कबुक/.test(q)||/workbook/.test(q)&&/dixon|tcs|paints|nestle|reliance|tata|wabag/.test(q))return 'india';
+ if(/wipro|विप्रो/.test(q))return '';
+ if(isSheet&&!dcf&&!fpa&&activeDoc==='india')return 'india';
+ if(/workbook/.test(q)&&!dcf&&!fpa&&topic!=='dcf'&&topic!=='fpa'&&topic!=='wipro'&&!/^workbook[?. ]*$/.test(q))return 'india';
+ if((isSheet||/what happens|change .*rate|discount.*%|sensitivity|recalculate/.test(q))&&(dcf||fpa))return fpa?'plan':'sheet';
+ if((isSheet||/which cell|how is it calculated/.test(q))&&['dcf','fpa'].includes(topic))return topic==='dcf'?'sheet':'plan';
+ if(activeDoc==='india'&&/what about|and |which page|study question|kis page|कौन|किस पेज/.test(q))return 'india';
+ if(['master','general'].includes(activeDoc)||activeDoc.startsWith('cv')) {
+ if(/^(?:and |what about |his |its )?(?:skills?|projects?|education|certifications?|tools?)\s*[?.]*$/.test(q))return activeDoc;
+ }
+ if(['sheet','plan'].includes(activeDoc)&&/^(?:and |what about |its )?(?:inputs?|growth|assumptions?|revenue|costs?|profit|forecast|rates?)\s*[?.]*$/.test(q))return activeDoc;
+ return '';
+}
+
+
+const safePublic=s=>typeof s==='string'&&s.length<1300&&!/@|address|phone number|mobile no|whatsapp|residential|street|password|personal contact|\+91|(?:\d[ ().-]*){9}/i.test(s);
+let studyBook='',lessonIndex=0;
+function guideAnswer(q){
+ if(restricted.test(q)||!Array.isArray(window.financeGuides)||/job description|interview|hiring|\bcv\b/.test(q))return;
+ const books=window.financeGuides.filter(b=>safePublic(b.t)&&safePublic(b.au)&&Array.isArray(b.rows));
+ const found=books.filter(b=>{
+ const t=b.t.toLowerCase().replace(/^the /,'');
+ return (t.split(' ').length>=3||/book|lesson|chapter|author|guide|पुस्तक|किताब/.test(q))&&q.includes(t)
+ }).sort((a,b)=>b.t.length-a.t.length)[0];
+ const follow=/^((and|show|the|what about|its|please|read|next|previous|agla|अगला) )*(chapter|lesson|author|next|previous|case study|field example|अध्याय|पाठ)/.test(q);
+ const book=found||follow&&books.find(x=>x.t===studyBook);
+ if(!book){
+ if(/which books|list (?:the )?books|all books|कौन सी किताबें|books list|recommended books/.test(q)&&books.length)return msg(tr('Finance guides','वित्त की किताबें','Finance guides')+' · '+books.length+'\n'+books.map(x=>x.t).join(' · '),['books']);
+ return;
+ }
+ if(found)lessonIndex=0;
+ studyBook=book.t;
+ let line=book.t+' · '+book.au+'\n'+book.rows.length+' '+tr('study lessons','अध्ययन पाठ','study lessons');
+ const m=q.match(/(?:lesson|chapter|पाठ|अध्याय)\s*#?\s*(\d{1,3})/);
+ if(m||follow&&/next|previous|agla|अगला/.test(q)){
+ const num=m?Number(m[1]):lessonIndex+(/previous/.test(q)?-1:1);
+ const r=book.rows[num-1];if(!r||!r.slice(0,2).every(safePublic))return unknown();
+ lessonIndex=num;
+ line=book.t+' · '+tr('Study lesson','अध्ययन पाठ','Study lesson')+' '+num+'\n'+r[0]+'\n'+r[1];
+ }else if(/case study|field example/.test(q)&&book.field?.slice(0,2).every(safePublic))line+='\n'+book.field.slice(0,2).join('\n');
+ return msg(line,['books']);
+}
+async function studyAnswer(q,lang){
+ const role=roles.find(x=>x[2].test(q)),id=role?.[0];
+ const path=links.interview[0];
+ requireData(document.querySelector('a[href="'+path+'"]'));
+ if(!documentCache.has('study')){
+ documentCache.set('study',fetch(path,{credentials:'omit',cache:'no-cache',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)}).then(async res=>{
+ requireData(res.ok);
+ const body=await res.text(),data=body.match(/const \[keys,names,roles,projects,anchors,data\]\s*=\s*(\[.*\]);\s*$/m);
+ requireData(data&&data[1].length<2000000);const [ids,names,,,,sections]=JSON.parse(data[1]);
+ return sections.flatMap((groups,i)=>groups.flatMap(g=>g.rows.map(([question,answer],j)=>({id:ids[i],name:names[i],n:g.start+j,question,answer}))));
+ }));
+ }
+ const pool=await documentCache.get('study');
+ const n=Number(q.match(/(?:question|q|#|प्रश्न)\s*#?(\d{1,3})\b/)?.[1]);
+ const keywords=q.replace(/financial modelling|equity research|corporate finance|valuation analyst|fp&a/g,'').match(/[a-z]{3,}/g)?.filter(x=>!['the','can','how','for','get','find','give','ask','please','about','show','with','interview','question','questions','answer','answers','practice','booklet','from','what','does','kya','hai','batao','dikhao'].includes(x))||[];
+ const hit=pool.find(x=>(!id||id===x.id)&&(!n||n===x.n)&&safePublic(x.question)&&safePublic(x.answer)&&(n&&id||keywords.length&&keywords.every(k=>x.question.toLowerCase().includes(k))));
+ if(!hit)return msg(['No exact match. Search the interview booklet here.','सटीक मिलान नहीं मिला। इंटरव्यू बुकलेट में खोजें।','Exact match nahi mila. Interview booklet mein dekhiye.'][lang],id?['qa'+id]:['interview']);
+ return msg(['Practice example','अभ्यास का उदाहरण','Practice example'][lang]+' · '+hit.name+' #'+hit.n+'\n'+hit.question+'\n'+hit.answer,['qa'+hit.id]);
+}
+
+function contextual(q,forced){
+ if(forced||restricted.test(q)||/hiring|must have|we need|job description|\bjd\b|experience|internship/.test(q))return;
+ const here=detect(q);language=here;
+ const book=guideAnswer(q);if(book)return [book];
+ studyBook='';lessonIndex=0;
+ const names=[['wipro',/wipro|विप्रो/],['dcf',/infosys|\bdcf\b|इन्फोसिस/],['fpa',/fp\s*(?:&|and|n)?\s*a\b|एफपी/],['excel',/capital budget|investment appraisal/],['fx',/hedging|usd.inr/],['paints',/asian paints|एशियन पेंट/]];
+ const current=names.filter(([,rx])=>rx.test(q)).map(([k])=>k);
+ if(/(?:previous|earlier|first|other|pichla|पिछला) (?:one|project|model|प्रोजेक्ट)|go back to (?:it|the first)/.test(q)&&recentProjects.length>=2){
+ const past=recentProjects.at(-2);recentProjects.push(past);recentProjects=recentProjects.slice(-3);last=[past];return [record(past)]
+ }
+ if(!current.length&&/compare (them|both|these)|dono mein|दोनों में/.test(q)&&recentProjects.length>=2)current.push(...recentProjects.slice(-2));
+ for(const k of current)if(k!==recentProjects.at(-1))recentProjects.push(k);
+ recentProjects=recentProjects.slice(-3);
+ if(current.length>1&&/compare|versus|\bvs\b|difference|both|dono|दोनों|अंतर/.test(q)){
+ last=current;
+ return current.map(k=>record(({wipro:'finding',dcf:'base',excel:'returns',fx:'hedge'})[k]||k))
+ }
+ if(!current.length&&/^(?:(?:and|what about|show me|what are|what were|what is|its|the|his|can i|can you|please|uska|iske|उसके|इसका) ){0,4}(?:assumptions?|sources?|key takeaways?|key findings?|conclusions?|main results?|risks?|limitations?|download|open it|download it|report|show it|link|proof|evidence|methodology|numbers|inputs?|फाइल|नतीजे|स्रोत|सीमाएँ)[?. ]*$/.test(q)){
+ const file=/download|link|report|open|show|फाइल/.test(q),lim=/limit|risks|सीमा/.test(q);
+ let keys;
+ if(topic==='wipro')keys=[file?'access':lim?'scope':/source|proof|evidence|स्रोत/.test(q)?'source':/method/.test(q)?'method':/numbers/.test(q)?'sales':'finding'];
+ if(topic==='dcf')keys=lim?['limits']:file?['dcf']:/source/.test(q)?['dcf']:['growth','base'];
+ if(topic==='fpa')keys=file?['fpa']:['fpa','forecast'];
+ if(topic==='excel')keys=['returns'];
+ if(topic==='fx')keys=['hedge'];
+ if(keys){last=keys;return keys.map(record)}
+ }
+ const same=current[0]||topic;
+ if(same==='dcf'&&/source|data from|कहाँ से/.test(q)&&read('#dcf-sample').includes('Infosys FY2026 annual report'))return [msg(tr('The Infosys model starts from free cash flow reported in its FY2026 annual report. The growth and discount rates are modelling assumptions.','मॉडल का कैश फ्लो इन्फोसिस की FY2026 रिपोर्ट से है। वृद्धि और डिस्काउंट दरें अनुमान हैं।','Cash flow Infosys FY2026 annual report se hai. Growth aur discount rates model ke assumptions hain.'),['dcf','sheet'])];
+ if(same==='wipro'&&/why.*(?:margin|profit)|margin gap|cost structure|खर्च/.test(q)&&read('#wipro-project').includes('Higher selling, administrative and other expenses'))return [msg(tr('Higher selling, administrative and other expenses explained much of the operating margin gap with TCS and Infosys.','बिक्री, प्रशासन और अन्य खर्चों के कारण TCS और इन्फोसिस से मार्जिन में बड़ा अंतर था।','Selling, administrative aur doosre expenses ne TCS aur Infosys se operating margin gap ka bada hissa explain kiya.'),['wipro','brief'])];
+ if(read('#wipro-project').includes('workbook was generated entirely with AI')&&/(?:independently|without ai|on his own|khud|खुद).*(?:build|model|recreate|बना)|(?:build|recreate|बना).*without ai/.test(q))return [msg(tr('Independent modelling ability is not verified by this portfolio. For Wipro, AI generated the workbook and Rajesh reviewed the calculations.','स्वतंत्र मॉडलिंग कौशल की पुष्टि नहीं है। विप्रो की वर्कबुक AI ने बनाई और राजेश ने गणनाएँ जाँचीं।','Independent modelling confirm nahi hai. Wipro workbook AI ne banayi aur Rajesh ne calculations check kiye.'),['wipro','contact'])];
+ if(/new projects|latest projects|all projects|project list|सभी प्रोजेक्ट/.test(q)){
+ const titles=[...document.querySelectorAll('#desk .cards360 h3,.sample-grid h3,.more-projects h3')].map(x=>x.textContent.trim()).filter(x=>x.length<90&&!/phone|address|@|\d{5}|road|street|\+91/i.test(x));
+ if(titles.length)return [msg(tr('Public project list','सार्वजनिक प्रोजेक्ट सूची','Public projects')+'\n'+titles.join('\n'),['desk','dcf','fpa','excel'])];
+ }
+}
+function readDocument(id,q){
+ const epoch=session;
+ const lang=language=detect(q);
+ const row=document.createElement('article');
+ row.lang=['en','hi','hi-Latn'][lang];
+ const waiting=tr('Checking the public file…','सार्वजनिक फ़ाइल देख रहा हूँ…','Public file check kar raha hoon…');
+ const failed=tr('I couldn’t verify the file contents. Please open the source directly.','फ़ाइल की पुष्टि नहीं हो सकी। कृपया मूल फ़ाइल खोलें।','File verify nahi hui. Kripya source link kholiye.');
+ row.textContent=waiting;log.append(row);
+ while(log.childElementCount>10)log.firstElementChild.remove();
+ main.scrollTop=main.scrollHeight;
+ activeDoc=id;
+ topic=id==='plan'?'fpa':id==='sheet'?'dcf':id==='india'?'directory':'cv';
+ last=[topic];
+ (id==='study'?studyAnswer(q,lang):loadDoc(id)).then(data=>{
+ if(epoch!==session||!row.isConnected)return;
+ const before=language;language=lang;
+ try{
+ const result=id==='study'?data:id==='india'?workbookResponse(data,q):['plan','sheet'].includes(id)?sheetResponse(data,id,q):cvResponse(data,id,q);
+ row.replaceChildren();
+ for(const line of result.lines){const el=document.createElement('p');el.textContent=line;row.append(el)}
+ result.refs.forEach(key=>addLink(row,key));
+ if(row===log.lastElementChild)main.scrollTop+=row.getBoundingClientRect().top-main.getBoundingClientRect().top;
+ }finally{language=before}
+ }).catch(()=>{
+ if(epoch!==session)return;
+ documentCache.delete(id);row.textContent=failed+' ';addLink(row,id==='study'?'interview':id==='general'?'cv':id);
+ });
+}
+
 const main=$('main');
 function render(q,key){
- const rows=reply(q,key);
+ const query=clean(q);
+ const study=!restricted.test(query)&&/interview|इंटरव्यू/.test(query)&&/(?:question|q|प्रश्न)\s*#?\d|question[s]? (?:on|about)|\bwacc\b|on dcf|on npv/.test(query);
+ const id=key?'':study?'study':routeDoc(query);
+ if(id){$('section').hidden=$('aside').hidden=true;return readDocument(id,query)}
+ activeDoc='';
+ const rows=contextual(query,key)||reply(q,key);
  $('section').hidden=$('aside').hidden=true;
  const box=document.createElement('article');
  box.lang=['en','hi','hi-Latn'][language];
@@ -408,6 +740,7 @@ function render(q,key){
  main.scrollTop+=box.getBoundingClientRect().top-main.getBoundingClientRect().top;
 }
 function clear(){
+ session++;studyBook='';lessonIndex=0;documentCache.clear();activeDoc="";recentProjects=[];
  topic='';misses=language=0;last=[];log.replaceChildren();input.value='';input.rows=1;
  $('section').hidden=$('aside').hidden=false;main.scrollTop=0;
 }
