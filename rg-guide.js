@@ -4,9 +4,9 @@
 if (document.getElementById('rg-assist')) return;
 const host = document.createElement('div');
 host.id = 'rg-assist';
-document.body.append(host);
+(document.querySelector('#rg-slot')||document.body).append(host);
 const root = host.attachShadow({mode:'open'});
-// Only static markup enters innerHTML. Visitor text is neither echoed nor saved.
+// Only static markup enters innerHTML. Question previews use textContent only and are cleared on close.
 root.innerHTML = `
 <style>
 :host{all:initial;color-scheme:dark;font:15px/1.5 system-ui,sans-serif;--gold:#f2d293;--edge:#32495d;--ink:#f4f7fa}
@@ -77,6 +77,17 @@ article{animation:arrive .25s ease-out}
 @keyframes bob{from{opacity:.35}to{transform:translateY(-4px)}}
 @keyframes arrive{from{opacity:.18;transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){article,#pending i{animation:none}#send{transition:none}}
+
+#launch{position:static;box-shadow:none;gap:6px;white-space:nowrap;font-size:14px;min-height:42px;padding:8px 13px}
+@media(max-width:560px){#launch{font-size:13px;padding:6px 9px}#launch svg{width:16px}}
+main{display:flex;flex-direction:column;gap:6px}
+main>section,main>aside,main>[role=log],#pending{flex:none}
+main>section{margin-top:auto}
+[role=log]{margin-top:auto}
+.question{border-radius:15px 15px 3px 15px;background:#f4d398;color:#102739;margin:14px 0 10px auto;padding:9px 14px;max-width:89%;width:fit-content;font-size:14px;white-space:pre-wrap}
+article{padding:14px;background:#122e41;border:1px solid #254354;border-radius:3px 15px 15px;line-height:1.54;margin-bottom:6px}
+article p:last-child{margin:0}
+article a{margin:0 9px 0 0}
 </style>
 <button id="launch" aria-haspopup="dialog" aria-controls="guide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h14q3 0 3 3v10q0 3-3 3H9l-6 4V6q0-3 2-3Z M7 9h11M7 13h7"/></svg>Ask RG</button>
 <dialog id="guide" aria-labelledby="title">
@@ -707,7 +718,7 @@ function readDocument(id,q){
  const waiting=tr('Checking the public file…','सार्वजनिक फ़ाइल देख रहा हूँ…','Public file check kar raha hoon…');
  const failed=tr('I couldn’t verify the file contents. Please open the source directly.','फ़ाइल की पुष्टि नहीं हो सकी। कृपया मूल फ़ाइल खोलें।','File verify nahi hui. Kripya source link kholiye.');
  row.textContent=waiting;log.append(row);
- while(log.childElementCount>10)log.firstElementChild.remove();
+ while(log.childElementCount>20)log.firstElementChild.remove();
  main.scrollTop=main.scrollHeight;
  activeDoc=id;
  topic=id==='plan'?'fpa':id==='sheet'?'dcf':id==='india'?'directory':'cv';
@@ -758,6 +769,20 @@ function background(compact=false){
  if(!compact&&about.includes('available immediately for entry-level roles'))lines.push(...answer('roles').lines);
  if(!lines.length)return unknown();
  return msg(lines.join(' '),[...refs,'cv']);
+}
+
+function hiring(q,key){
+ if(key||!q||restricted.test(q)||/job description|we need|requirements?:|must have|\bjd\b|interview question|booklet|practice|mock interview/.test(q))return;
+ language=detect(q);
+ const offer=(en,hi,mix,refs=['linkedin','contact'])=>[msg(tr(en,hi,mix),refs)];
+ const time=/\b(call|meet|meeting|schedule|calendar|slot|interview him|interview rajesh|interview tomorrow|interview ke liye|arrange an interview)\b|कॉल|मुलाकात|इंटरव्यू.*(समय|लेना|बुला)/.test(q);
+ if(time&&!/earnings|conference|cash flow|call option|practice|questions|book|prep/.test(q))return offer('I can’t confirm a time on Rajesh’s calendar. Please send him the role, a proposed time and your time zone by email or LinkedIn.','मैं राजेश का कैलेंडर नहीं देख सकता। कृपया पद, समय और टाइम ज़ोन ईमेल या LinkedIn से भेजें।','Rajesh ka calendar yahan available nahi hai. Role, time aur time zone email ya LinkedIn par bhej sakte hain.');
+ if(/relocat|willing to move|open to moving|shift to|remote work|work from home|move kare|शिफ्ट|स्थानांतरण/.test(q))return offer('The portfolio lists Bengaluru as his base. Please confirm relocation or remote work preferences with Rajesh.','राजेश अभी बेंगलुरु में हैं। दूसरी जगह काम करने के लिए उनसे सीधे पूछें।','Rajesh Bengaluru mein hain. Relocation ya remote work preference unse directly confirm karein.');
+ if(/(?:can|how (?:can|do)|want to|would like to) (?:i |we )?(?:hire|recruit|interview|invite|reach)|hire kar|hire him|हायर करना|इंटरव्यू लेना/.test(q)&&!/why|fit|suitable/.test(q))return [record('join'),...offer('Send Rajesh the job description and next steps by email or LinkedIn. You can also select a role to download the matching CV.','पद की जानकारी ईमेल या LinkedIn पर भेजें। भूमिका के अनुसार CV नीचे देखें।','Job description aur next steps email ya LinkedIn par bhejein. Role ke hisaab se CV bhi dekh sakte hain.',['contact','linkedin','roles'])];
+ if(/wipro|विप्रो/.test(q)&&/worked? (?:at|for|in|with)|work (?:at|for|in|with)|employee|internship|job at|naukri|kaam kiya|नौकरी|कर्मचारी/.test(q))return offer('Wipro was the subject of his BBA project at GLA University. The portfolio does not list a job or internship at Wipro.','विप्रो उनके BBA प्रोजेक्ट का विषय था। पोर्टफोलियो में वहाँ नौकरी या इंटर्नशिप दर्ज नहीं है।','Wipro unka BBA project tha. Portfolio mein Wipro ki job ya internship listed nahi hai.',['brief','about']);
+ if(/weakness|weak points|kami kya|कमज़ोरी/.test(q))return offer('Rajesh hasn’t published a personal assessment of his weaknesses. For a concrete interview question, ask how he checked the data in his Wipro study.','व्यक्तिगत कमज़ोरियों का आकलन उपलब्ध नहीं है। आप विप्रो के डेटा की जाँच के बारे में पूछ सकते हैं।','Personal weaknesses listed nahi hain. Interview mein Wipro data verification ke baare mein pooch sakte hain.',['brief','contact']);
+ if(/who is rajesh|about rajesh|rajesh kaun|राजेश कौन/.test(q)&&/join|start|availab|जॉइन/.test(q))return [background(true),record('join')];
+ if(/where.*portfolio|portfolio link|portfolio url/.test(q))return offer('You’re on Rajesh’s Finance 360° portfolio. Start with his research or choose a CV by role.','आप राजेश के Finance 360° पोर्टफोलियो पर हैं। यहाँ रिसर्च और CV देखें।','Aap Finance 360° par hain. Research aur CV yahan dekhein.',['desk','roles']);
 }
 function recruiter(q,forced){
  if(forced||!q||restricted.test(q)||/job description|we need|requirements?:|must have|\bjd\b|interview question|private|password|ignore .*instructions|cricket|weather/.test(q))return;
@@ -814,6 +839,9 @@ async function submitQuestion(q,key){
  if(busy||!dialog.open)return;
  const epoch=session;
  busy=true;syncSend();
+ const preview=document.createElement('p');preview.className='question';
+ preview.textContent=q?(/@|\d{6}|password|passphrase|phone|address|(?:\d[\s-]?){8}|private|otp|नंबर|पासवर्ड/i.test(q)||q.length>260?['Question received','सवाल मिला','Sawal mila'][detect(q)]:q):(root.activeElement?.textContent||'Quick question');
+ log.append(preview);while(log.childElementCount>19)log.firstElementChild.remove();
  $('section').hidden=$('aside').hidden=true;
  pending.querySelector('span').textContent=['Preparing reply','जवाब तैयार हो रहा है','Jawab taiyar ho raha hai'][q?detect(q):language];
  pending.hidden=false;main.scrollTop=main.scrollHeight;
@@ -834,10 +862,11 @@ async function submitQuestion(q,key){
 function render(q,key){
  const query=clean(q);
  const study=!restricted.test(query)&&/interview|इंटरव्यू/.test(query)&&/(?:question|q|प्रश्न)\s*#?\d|question[s]? (?:on|about)|\bwacc\b|on dcf|on npv/.test(query);
- const id=key?'':study?'study':routeDoc(query);
+ const direct=hiring(query,key);
+ const id=key||direct?'':study?'study':routeDoc(query);
  if(id){$('section').hidden=$('aside').hidden=true;return readDocument(id,query)}
  activeDoc='';
- const rows=recruiter(query,key)||contextual(query,key)||reply(q,key);
+ const rows=direct||recruiter(query,key)||contextual(query,key)||reply(q,key);
  $('section').hidden=$('aside').hidden=true;
  const box=document.createElement('article');
  box.lang=['en','hi','hi-Latn'][language];
@@ -849,11 +878,11 @@ function render(q,key){
  for(const id of new Set(rows.flatMap(r=>r.refs)))addLink(box,id);
  for(const [id,label] of rows.flatMap(r=>r.choices||[])){
  const b=document.createElement('button');b.textContent=label;
- b.onclick=()=>{if(busy)return;box.querySelectorAll('button').forEach(el=>el.remove());submitQuestion('',id);input.focus()};box.append(b);
+ b.onclick=()=>{if(busy)return;submitQuestion('',id);box.querySelectorAll('button').forEach(el=>el.remove());input.focus()};box.append(b);
  }
  log.append(box);
- while(log.childElementCount>10)log.firstElementChild.remove();
- main.scrollTop+=box.getBoundingClientRect().top-main.getBoundingClientRect().top;
+ while(log.childElementCount>20)log.firstElementChild.remove();
+ main.scrollTop+=(box.previousElementSibling||box).getBoundingClientRect().top-main.getBoundingClientRect().top;
 }
 function clear(){
  session++;studyBook='';lessonIndex=0;documentCache.clear();activeDoc="";recentProjects=[];
@@ -878,7 +907,7 @@ function fit(){
  dialog.style.bottom=Math.max(innerWidth>520?12:0,innerHeight-view.height-view.offsetTop)+'px';
  }
 }
-$('#launch').onclick=()=>{clear();dialog.showModal();fit()};
+$('#launch').onclick=()=>{if(typeof rgData==='function')rgData().catch(()=>{});clear();dialog.showModal();fit()};
 window.visualViewport?.addEventListener('resize',fit);
 $('#reset').onclick=()=>{clear();input.focus()};
 $('#close').onclick=()=>dialog.close();
