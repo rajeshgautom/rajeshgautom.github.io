@@ -313,6 +313,35 @@ async function wiki(s){
  }catch{if(id===turn){r.parentNode.remove();const row=card(L('Could not confirm an answer','उत्तर की पुष्टि नहीं हुई'),L('Try the name of a person, place or concept. Check the source before relying on it.','व्यक्ति, जगह या विषय का नाम लिखें। मूल स्रोत भी देखें।'));link(row,'Wikipedia',site+'/wiki/Special:Search?search='+encodeURIComponent(t||s));link(row,'Google Search','https://www.google.com/search?q='+encodeURIComponent(s))}}
  finally{if(id!==turn)r.parentNode.remove()}
 }
+function chatReply(q){
+ const hindi=hi||/[\u0900-\u097f]|\b(aap|tum|ap|kya|kaise|kese|kaun|kon|namaste|namaskar|dhanyawad|shukriya|madad|hai|ho|karoge|kya|krte|batao)\b/.test(q);
+ const say=(en,hin)=>hindi?hin:en;
+ const clean=q.replace(/\b(?:pls|please|plz|sir|bhai|ji|yaar|bro|dear|kindly)\b/g,' ').replace(/\s+/g,' ').trim();
+ const hello=/^(?:h+i+|h+y+|h+e+y+|h+a+y+|h+a+i+|h+l+w+|he+l+o+w*|halo|hlo+|hola|yo|namaste|namaskar|नमस्ते|हाय|हैलो|हेलो|नमस्कार|good (?:morning|evening|afternoon)|gm|gud morning)(?= |$)/;
+ const greeting=hello.test(clean);
+ const body=clean.replace(hello,'').trim().replace(/^(?:rg intelligence|ask rg|rg|there|assistant|buddy|friend)(?: |$)/,'').trim();
+ const t=body.replace(/\bu\b/g,'you').replace(/\br\b/g,'are').replace(/\b(?:hu|whu)\b/g,'who').replace(/\bur\b/g,'your').replace(/\bcan u\b/g,'can you').replace(/\s+/g,' ');
+ let a;
+ if(greeting&&!t){
+  a=[say('Hello!','नमस्ते!'),say('I’m RG, Rajesh’s portfolio assistant. What would you like to explore today?','मैं RG हूँ, राजेश का पोर्टफोलियो असिस्टेंट। आज आप क्या जानना चाहेंगे?')];
+ }else if(/^(?:(?:who|what) (?:are|is) you(?: exactly)?|who are you assistant|who is rg(?: intelligence)?|who is this|who ryou|whoru|hru who are you|what(?: s| is|s) your name|your name|introduce yourself|tell me about yourself|are you (?:a |an )?(?:bot|ai|human|robot|chatbot|rajesh)|(?:aap|ap|tum|tu) (?:kaun|kon|koun) (?:ho|hai|hain)|(?:kaun|kon) ho (?:aap|tum)|(?:aapka|apka|tumhara) naam kya hai|आप कौन हैं|तुम कौन हो|आपका नाम क्या है)$/.test(t)){
+  a=[say('I’m RG Intelligence','मैं RG Intelligence हूँ'),say('I’m the digital assistant on Rajesh Gautom’s Finance 360° website. I can show you his work or explain a finance concept with an example.','मैं राजेश की Finance 360° वेबसाइट का डिजिटल असिस्टेंट हूँ। मैं उनके प्रोजेक्ट दिखा सकता हूँ और फाइनेंस के विषय उदाहरण से समझा सकता हूँ।')];
+ }else if(/^(?:how (?:are )?you(?: doing| today| doing today)?|how do you do|hru|how is it going|what s up|whats up|sup|kaise ho(?: aap)?|(?:aap |ap |tum )?(?:kaise|kese) (?:ho|hai|hain)|kya haal hai|कैसे हो|आप कैसे हैं|क्या हाल है)$/.test(t)){
+  a=[say('Thanks for asking!','पूछने के लिए शुक्रिया!'),say('I’m ready to help. How are you doing today?','मैं मदद के लिए तैयार हूँ। आप कैसे हैं?')];
+ }else if(/^(?:help(?: me)?|support|menu|options|your features|your capabilities|what (?:all )?(?:can|do|will) you do(?: for me)?|(?:how )?(?:can|will|could|do|would) you (?:help|assist|assistant)(?: me| us)?(?: with)?|how (?:to|do i) use (?:this|you)|how (?:you|can you) (?:help|assist|assistant)(?: me)?|what can you (?:help|assist)(?: me)? with|(?:aap |ap |tum )?(?:kya |kya kya |kaise |kese )?(?:meri |mujhe |mera )?(?:help |madad )?(?:kar|kr|karte|krte|karoge|kroge)(?: sakte| skte| sakta)?(?: ho| hai| hain)?|मदद|आप क्या कर सकते हैं|आप मेरी कैसे मदद कर सकते हैं)$/.test(t)){
+  a=[say('How I can help','मैं कैसे मदद कर सकता हूँ'),say('I can find Rajesh’s CV, explain the Wipro project, or run a mock interview. For a general question, choose Ask anything. Try “Why is the sky blue?”','मैं राजेश का CV दिखा सकता हूँ, Wipro प्रोजेक्ट समझा सकता हूँ या इंटरव्यू का अभ्यास करा सकता हूँ। सामान्य सवाल के लिए नीचे आखिरी विकल्प चुनें।')];
+ }else if(/^(?:thank(?:s+| you)(?: so much| a lot)?|thx|ty|thankyou|shukriya|dhanyawad|धन्यवाद|शुक्रिया|great|nice|awesome|ok|okay|fine|i am fine|i m good|i am good|good|theek hai|ठीक है)$/.test(t)){
+  a=[say('Glad to help!','ज़रूर!'),say('What would you like to do next?','अब आप क्या करना चाहेंगे?')];
+ }else if(/^(bye+|goodbye|good night|see you|alvida|अलविदा|शुभ रात्रि)$/.test(t)){
+  card(say('See you soon!','फिर मिलेंगे!'),say('Come back whenever you want to practise or explore another topic.','जब भी अभ्यास करना हो या कोई सवाल हो, फिर आइए।'));return true
+ }else return false;
+ const r=card(...a);
+ if(current){btn(r,say('Continue interview','अभ्यास जारी रखें'),()=>{if(current)card(roles[current.i],current.x.q)});return true}
+ btn(r,say('View CV','CV देखें'),()=>show(1));btn(r,say('Wipro project','Wipro प्रोजेक्ट'),()=>show(3));
+ btn(r,say('Finance','फाइनेंस'),()=>switchTo(1));btn(r,say('Mock interview','इंटरव्यू अभ्यास'),()=>switchTo(2));
+ btn(r,say('Ask anything','सामान्य सवाल'),()=>switchTo(3));return true
+}
+
 async function ask(s){
  const q=normalize(s);
  if(!q)return;
@@ -320,8 +349,9 @@ async function ask(s){
  const id=++turn;
  if(/(?:\b(?:pin|pan|aadhaar|passport|address|phone number|token|bank account|medical history|email id|my salary)\b|https?:\/\/|[\d -]{10,}\d)|password|private|passphrase|otp|api key|secret|confidential|private notes|पासवर्ड|गोपनीय|@|\d{9,}/i.test(s)){link(card('Privacy',L('Do not share personal details here. Private notes and restricted documents are outside this guide.','निजी जानकारी यहाँ न लिखें। निजी नोट्स और दस्तावेज़ उपलब्ध नहीं हैं।')),'Request project access','#request-project');return}
  add(log,'aside',s);
+ if(chatReply(q))return;
  if(current){review(current.x,current.i,s);return}
- if(/^(hi|hello|hey|namaste|नमस्ते)$/.test(q)){switchTo(mode);return}
+
  const t=topic(s);
  if(direct(t,s))return;
  if(mode===3&&/^([0-9]+(?:[.][0-9]+)?)% (?:of )?([0-9]+(?:[.][0-9]+)?)$/i.test(s.trim())){
