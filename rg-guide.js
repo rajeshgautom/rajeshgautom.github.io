@@ -62,7 +62,22 @@ form button{font-size:22px;padding:2px;width:40px;height:40px;background:var(--g
 footer span{line-height:24px}
 @media(max-height:520px){section{padding:10px 0}header{padding:5px 14px}#reset{display:none}}
 @media(max-width:520px){dialog{height:94dvh}footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}}
-\nsection:not([hidden])~aside{padding-top:12px}textarea::placeholder{font-size:13px}\n</style>
+\nsection:not([hidden])~aside{padding-top:12px}textarea::placeholder{font-size:13px}\n
+#send{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:50%;padding:0;transition:background .16s,box-shadow .2s,transform .15s}
+#send svg{color:inherit}
+#send:disabled{background:#243e4e;color:#a2b5bf;box-shadow:none;cursor:default}
+#send:enabled{background:linear-gradient(130deg,#ffedb8,#f9bf58);color:#0a2232;box-shadow:0 0 0 3px #ffcf7126,0 0 18px #ffc34270}
+#send:enabled:active{transform:scale(.92)}
+form:focus-within{outline:1px solid #69b5bf}form:has(#send:enabled){outline:1px solid #ecc276}textarea:focus-visible{outline:none}
+#pending:not([hidden]){display:flex;align-items:center;gap:5px;padding:20px 0;color:#abcbda;font-size:14px}
+#pending i{height:6px;width:6px;border-radius:50%;background:#ffd288;animation:bob .84s ease-in-out infinite alternate}
+#pending i:nth-of-type(2){animation-delay:.15s}#pending i:last-child{animation-delay:.3s}
+#pending span{margin-right:5px}
+article{animation:arrive .25s ease-out}
+@keyframes bob{from{opacity:.35}to{transform:translateY(-4px)}}
+@keyframes arrive{from{opacity:.18;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){article,#pending i{animation:none}#send{transition:none}}
+</style>
 <button id="launch" aria-haspopup="dialog" aria-controls="guide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h14q3 0 3 3v10q0 3-3 3H9l-6 4V6q0-3 2-3Z M7 9h11M7 13h7"/></svg>Ask RG</button>
 <dialog id="guide" aria-labelledby="title">
 <header><div><small>FINANCE 360°</small><strong id="title">RG Intelligence</strong></div><button id="close" aria-label="Close guide">×</button></header>
@@ -71,8 +86,8 @@ footer span{line-height:24px}
 <button>View Financial Modeling &amp; DCF Projects</button>
 <button>Summarize MBA &amp; ACCA Qualifications</button>
 <button>How to Contact Rajesh</button>
-</aside><div role="log" aria-live="polite" aria-relevant="additions"></div></main>
-<footer><form autocomplete="off"><textarea rows="1" maxlength="4200" aria-label="Your question" placeholder="Ask Rajesh’s guide or paste a JD…" required spellcheck="false"></textarea><button aria-label="Send question">↑</button></form>
+</aside><div role="log" aria-live="polite" aria-relevant="additions"></div><div id="pending" hidden role="status"><span></span><i></i><i></i><i></i></div></main>
+<footer><form autocomplete="off"><textarea rows="1" maxlength="4200" aria-label="Your question" placeholder="Ask Rajesh’s guide or paste a JD…" required spellcheck="false"></textarea><button type="submit" id="send" aria-label="Send question" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
 <span>English · हिन्दी · Hinglish</span><button id="reset">New chat</button></footer>
 </dialog>`;
 const $ = s => root.querySelector(s);
@@ -697,7 +712,7 @@ function readDocument(id,q){
  activeDoc=id;
  topic=id==='plan'?'fpa':id==='sheet'?'dcf':id==='india'?'directory':'cv';
  last=[topic];
- (id==='study'?studyAnswer(q,lang):loadDoc(id)).then(data=>{
+ return (id==='study'?studyAnswer(q,lang):loadDoc(id)).then(data=>{
  if(epoch!==session||!row.isConnected)return;
  const before=language;language=lang;
  try{
@@ -713,27 +728,128 @@ function readDocument(id,q){
  });
 }
 
-const main=$('main');
+
+// Build short introductions from separate public claims. Never drop the work sample for "briefly".
+function background(compact=false){
+ const about=read('#professional-summary'),edu=read('#about .education-list');
+ const year=edu.match(/MBA.*?Expected (20\d\d)/)?.[1];
+ const mba=year&&about.includes('pursuing an MBA in International Finance');
+ const bba=edu.includes('BBA in Finance')&&edu.includes('GLA University');
+ const city=about.includes('based in Bengaluru');
+ const wipro=about.includes('compared Wipro with three IT services peers');
+ const info=read('#dcf-sample').includes('Infosys · Discounted cash flow');
+ const sample=read('#fpa-sample').includes('Budget vs. actual');
+ const refs=[],lines=[];
+ if(mba&&bba){
+ lines.push(tr(
+ 'Rajesh Gautom is a finance graduate'+(city?' based in Bengaluru':'')+' pursuing an MBA in International Finance (expected '+year+').',
+ 'राजेश गौतम फाइनेंस में BBA के बाद इंटरनेशनल फाइनेंस में MBA कर रहे हैं। यह '+year+' में पूरा होने की उम्मीद है।',
+ 'Rajesh Gautom ne Finance mein BBA kiya hai. Ab woh International Finance mein MBA kar rahe hain (expected '+year+').'));
+ }else lines.push(...answer('mba').lines,...answer('bba').lines);
+ refs.push('about');
+ if(wipro){
+ lines.push(tr('For his BBA project, he compared Wipro with three IT services peers.','अपने BBA प्रोजेक्ट में उन्होंने विप्रो की तुलना तीन अन्य आईटी सेवा कंपनियों से की।','BBA project mein unhone Wipro ko teen IT services companies se compare kiya.'));
+ refs.push('brief');
+ }
+ if(info&&sample){
+ lines.push(tr('His portfolio also includes an Infosys DCF valuation and an FP&A budgeting exercise.','उनके पोर्टफोलियो में इन्फोसिस का DCF मूल्यांकन और FP&A बजट अभ्यास भी हैं।','Unke portfolio mein Infosys ka DCF valuation aur FP&A budgeting exercise bhi hain.'));
+ refs.push('desk');
+ }
+ if(!compact&&about.includes('available immediately for entry-level roles'))lines.push(...answer('roles').lines);
+ if(!lines.length)return unknown();
+ return msg(lines.join(' '),[...refs,'cv']);
+}
+function recruiter(q,forced){
+ if(forced||!q||restricted.test(q)||/job description|we need|requirements?:|must have|\bjd\b|interview question|private|password|ignore .*instructions|cricket|weather/.test(q))return;
+ language=detect(q);
+ const asksIntro=/\bwho(?: is|s) rajesh\b|who is (?:he|this candidate)|about (?:rajesh(?: gautom)?|yourself|him|the candidate)[ .!?]*$|(?:his |professional |career |work )background|introduc(?:e|tion)|profile summary|summari[sz]e (?:his |the )?profile|what does (?:he|rajesh) do|tell me about (?:this |the )?(?:candidate|applicant)|quick overview|rajesh (?:gautom )?(?:ke )?(?:kya kart|kaun|kon|bare|baare)|राजेश.*(?:कौन|बारे|क्या कर)|परिचय/.test(q);
+ const brief=/brief|short|30 (?:sec|second)|one line|summary|संक्षेप|थोड़ा|short mein/.test(q);
+ const hasOther=/salary|internship|years? of experience|online|cv\b|resume|contact|notice period|acca|eligib|certification|marks|cgpa|relocat|phone|workbook|where did|what did|why hire|why should/.test(q);
+ if(asksIntro&&!hasOther&&!/about (?:his |rajeshs? )?(?:skills|project)|his background in|academic background/.test(q)){
+ misses=0;topic='about';last=['about'];
+ return [background(brief)];
+ }
+ if(topic==='about'&&/^(?:shorter|briefly|short|in brief|summari[sz]e|one line|संक्षेप में)[ .!?]*$/.test(q))return [background(true)];
+ if(/best project|strongest project|flagship|main project|most relevant project|सबसे अच्छा प्रोजेक्ट/.test(q)&&!roles.some(r=>r[2].test(q))){
+ last=['peers','finding'];return [record('peers'),record('finding')];
+ }
+ if(/which (?:companies|firms|peers).*compar|who .*compar.*with|किस.*तुलना|kin companies/.test(q)&&!/\bdcf\b/.test(q)){last=['peers'];return [record('peers')]}
+ if(/(?:wipro|विप्रो)/.test(q)||topic==='wipro'&&!/infosys|fp&a|project list/.test(q)){
+ if(/how many years|years?.*cover|period (?:of|did)|time (?:span|period)|which years|कितने साल|kitne saal/.test(q)&&read('#wipro-project').includes('FY2017–FY2026')){
+ topic='wipro';last=['wipro'];
+ return [msg(tr('The comparison covers 10 financial years, FY2017 through FY2026, across Wipro and three peers.','अध्ययन में विप्रो और तीन अन्य कंपनियों के FY2017 से FY2026 तक के 10 वित्तीय साल शामिल हैं।','Wipro aur teen peers ki comparison FY2017 se FY2026 tak ke 10 financial years cover karti hai.'),['brief','wipro'])];
+ }
+ }
+ if(/(?:his numbers|numbers|figures|calculations|data).*(?:check|verif)|(?:check|verif).*?(?:numbers|figures|calculations|data)/.test(q)&&!/(?:infosys|dcf|fp&a)/.test(q)&&(!topic||['about','wipro','hire'].includes(topic))){
+ last=['source','ai'];return last.map(record);
+ }
+ if(/what did he do himself|his own contribution|what was his contribution|khud kya|खुद क्या/.test(q)&&(!topic||['wipro','about','hire'].includes(topic))){last=['ai'];return [record('ai')]}
+ if(/excel/.test(q)&&/dcf/.test(q)&&/experience|skills|worked/.test(q))return [record('tools'),record('dcf')];
+ const role=roles.find(r=>r[2].test(q));
+ if(role&&/why .*hire|should .*hire|suitable|role fit|good fit|hiring for|hire .*ky|क्यों.*चुन/.test(q)&&!/salary|internship|years? of experience/.test(q)){
+ const [id,name,,project]=role;
+ const cases={equity:['peers','finding'],valuation:['dcf','base'],fpa:['fpa','forecast'],modelling:['returns','dcf'],corporate:['hedge','returns']};
+ last=cases[id];const cards=last.map(record);
+ const text=cards.flatMap(c=>c.lines).join(' ');
+ const refs=[...new Set([...cards.flatMap(c=>c.refs).filter(x=>x!=='desk'),'cv'+id])];
+ return [msg(tr('For '+name+', the relevant evidence is project work. ','इस भूमिका के लिए प्रोजेक्ट में ये उदाहरण हैं। ',name+' ke liye yeh project examples relevant hain. ')+text,refs)];
+ }
+ if(/strongest skill|best skill|expert level|rate his|how proficient|how good is he/.test(q)){
+ last=['tools'];return [record('tools'),msg(tr('The portfolio does not independently rate proficiency. You can review his Excel work here.','पोर्टफोलियो में दक्षता की स्वतंत्र रेटिंग नहीं है। यहाँ उनका Excel मॉडल देखें।','Independent skill rating nahi di gayi. Yahan Excel model dekh sakte hain.'),['excel'])];
+ }
+ if(/current (?:job|position|company|employer)|where (?:does|is) he work|fresher|internship|full.time experience|years? (?:of )?experience|how much experience|work experience|professional experience|काम का अनुभव|फ्रेशर|kitna experience/.test(q)&&!/join|availab|location|\bcv\b|salary/.test(q)){
+ const row=record('peers');
+ return [msg(tr('The public portfolio documents academic project work. It does not confirm employment, internship history or years of paid experience.','सार्वजनिक पोर्टफोलियो में शैक्षणिक प्रोजेक्ट हैं। नौकरी, इंटर्नशिप या वेतन वाले काम की अवधि की पुष्टि नहीं है।','Public portfolio mein academic projects hain. Job, internship ya paid experience ki duration confirm nahi hai.')+' '+row.lines[0],['brief','linkedin'])];
+ }
+ if(/^(?:what (?:are|is) (?:his |rajeshs? )?(?:qualifications?|education)|where did .*study|where .*graduate|which (college|university)|academic background|his education|education|edu|qualification|पढ़ाई|शिक्षा)[? .!]*$/.test(q)){
+ last=['bba','education'];return last.map(record);
+ }
+ if(/when .*start|start date|how soon|start immediately|kab .*start|कब.*शुरू/.test(q)&&!/(?:wipro|project|mba)/.test(q)){last=['join'];if(/based|location|city/.test(q))last.push('city');return last.map(record)}
+}
+
+const main=$('main'),pending=$('#pending'),send=$('#send');
+let busy=false;
+function syncSend(){send.disabled=busy||!input.value.trim()}
+async function submitQuestion(q,key){
+ if(busy||!dialog.open)return;
+ const epoch=session;
+ busy=true;syncSend();
+ $('section').hidden=$('aside').hidden=true;
+ pending.querySelector('span').textContent=['Preparing reply','जवाब तैयार हो रहा है','Jawab taiyar ho raha hai'][q?detect(q):language];
+ pending.hidden=false;main.scrollTop=main.scrollHeight;
+ try{
+ await new Promise(resolve=>setTimeout(resolve,780+Math.min(320,q.length*4)));
+ if(epoch!==session||!dialog.open)return;
+ pending.hidden=true;
+ await render(q,key);
+ }catch(error){
+ if(epoch===session){
+ const row=document.createElement('article');
+ row.textContent=tr('Please rephrase your portfolio question.','कृपया पोर्टफोलियो का सवाल दूसरे शब्दों में पूछें।','Portfolio ka sawal doosre shabdon mein poochhein.');
+ log.append(row);main.scrollTop=main.scrollHeight;
+ }
+ }finally{if(epoch===session){pending.hidden=true;busy=false;syncSend()}}
+}
+
 function render(q,key){
  const query=clean(q);
  const study=!restricted.test(query)&&/interview|इंटरव्यू/.test(query)&&/(?:question|q|प्रश्न)\s*#?\d|question[s]? (?:on|about)|\bwacc\b|on dcf|on npv/.test(query);
  const id=key?'':study?'study':routeDoc(query);
  if(id){$('section').hidden=$('aside').hidden=true;return readDocument(id,query)}
  activeDoc='';
- const rows=contextual(query,key)||reply(q,key);
+ const rows=recruiter(query,key)||contextual(query,key)||reply(q,key);
  $('section').hidden=$('aside').hidden=true;
  const box=document.createElement('article');
  box.lang=['en','hi','hi-Latn'][language];
- const short=/briefly|shorter|short answer|one line|in brief|संक्षेप/.test(q.toLowerCase());
  const lines=[...new Set(rows.flatMap(r=>r.lines))];
  if(lines.length>1&&lines.some(l=>l===unknown().lines[0]))lines.sort((a,b)=>Number(a===unknown().lines[0])-Number(b===unknown().lines[0]));
- for(const text of short?lines.slice(0,1):lines){
+ for(const text of lines){
  const p=document.createElement('p');p.textContent=text;box.append(p);
  }
  for(const id of new Set(rows.flatMap(r=>r.refs)))addLink(box,id);
  for(const [id,label] of rows.flatMap(r=>r.choices||[])){
  const b=document.createElement('button');b.textContent=label;
- b.onclick=()=>{box.querySelectorAll('button').forEach(el=>el.remove());render('',id);input.focus()};box.append(b);
+ b.onclick=()=>{if(busy)return;box.querySelectorAll('button').forEach(el=>el.remove());submitQuestion('',id);input.focus()};box.append(b);
  }
  log.append(box);
  while(log.childElementCount>10)log.firstElementChild.remove();
@@ -741,18 +857,18 @@ function render(q,key){
 }
 function clear(){
  session++;studyBook='';lessonIndex=0;documentCache.clear();activeDoc="";recentProjects=[];
- topic='';misses=language=0;last=[];log.replaceChildren();input.value='';input.rows=1;
+ topic='';misses=language=0;last=[];log.replaceChildren();input.value='';input.rows=1;busy=false;pending.hidden=true;syncSend();
  $('section').hidden=$('aside').hidden=false;main.scrollTop=0;
 }
-root.querySelectorAll('aside button').forEach((b,i)=>b.onclick=()=>{render('', ['models','education','contact'][i]);input.focus()});
-input.oninput=()=>{input.rows=1;input.rows=Math.min(4,Math.max(1,Math.round((input.scrollHeight-16)/22)))};
+root.querySelectorAll('aside button').forEach((b,i)=>b.onclick=()=>{submitQuestion('', ['models','education','contact'][i]);input.focus()});
+input.oninput=()=>{syncSend();input.rows=1;input.rows=Math.min(4,Math.max(1,Math.round((input.scrollHeight-16)/22)))};
 input.onkeydown=e=>{
  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}
 };
 $('form').onsubmit=e=>{
  e.preventDefault();
- const raw=input.value.trim();if(!raw)return;
- input.value='';input.rows=1;render(raw);input.focus();
+ const raw=input.value.trim();if(!raw||busy)return;
+ input.value='';input.rows=1;submitQuestion(raw);input.focus();
 };
 function fit(){
  if(!dialog.open)return;
