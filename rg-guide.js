@@ -4,7 +4,7 @@
 if (document.getElementById('rg-assist')) return;
 const host = document.createElement('div');
 host.id = 'rg-assist';
-(document.querySelector('#rg-slot')||document.body).append(host);
+document.body.append(host);
 const root = host.attachShadow({mode:'open'});
 // Only static markup enters innerHTML. Question previews use textContent only and are cleared on close.
 root.innerHTML = `
@@ -16,7 +16,6 @@ button,a{cursor:pointer;touch-action:manipulation}
 button{background:transparent;border:1px solid var(--edge);border-radius:12px;padding:9px 12px;font-weight:600}
 button:hover,a:hover{background:#264259}
 :focus-visible{outline:3px solid #85dbdc;outline-offset:2px}
-#launch{position:fixed;z-index:98;bottom:22px;right:20px;border-radius:40px;color:var(--ink);background:#102637;border:1px solid #c8ac77;padding:11px 18px;box-shadow:0 6px 24px #0004;display:flex;gap:10px;align-items:center}
 svg{color:var(--gold)}
 dialog{position:fixed;inset:auto 20px 20px auto;margin:0;padding:0;width:min(450px,94vw);max-width:100vw;height:min(580px,94dvh);max-height:100dvh;border:1px solid #466277;border-radius:22px;color:var(--ink);background:#0a1927;box-shadow:0 20px 75px #0006;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
@@ -38,7 +37,6 @@ footer{border-top:1px solid var(--edge);padding:13px 16px 12px;color:#bacbd7;fon
 form{margin-bottom:7px;font-size:15px}
 input{min-width:0;flex:1;background:#102537;border:1px solid #456074;border-radius:12px;padding:10px;color:white;font-size:16px}
 input::placeholder{color:#adbfcd}
-@media(max-width:1050px){#launch{bottom:calc(78px + env(safe-area-inset-bottom));right:12px}}
 @media(max-width:520px){dialog{inset:auto 0 0;width:100%;height:93dvh;border-radius:20px 20px 0 0}footer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
 @media(max-height:520px){header{padding:4px 12px}header small,footer span{display:none}nav{padding:6px 12px;grid-template-columns:repeat(4,1fr)}nav button{font-size:12px;padding:4px}footer{padding:6px 12px}form{margin:0}}
 [hidden]{display:none!important}
@@ -78,8 +76,6 @@ article{animation:arrive .25s ease-out}
 @keyframes arrive{from{opacity:.18;transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){article,#pending i{animation:none}#send{transition:none}}
 
-#launch{position:static;box-shadow:none;gap:6px;white-space:nowrap;font-size:14px;min-height:42px;padding:8px 13px}
-@media(max-width:560px){#launch{font-size:13px;padding:6px 9px}#launch svg{width:16px}}
 main{display:flex;flex-direction:column;gap:6px}
 main>section,main>aside,main>[role=log],#pending{flex:none}
 main>section{margin-top:auto}
@@ -88,10 +84,36 @@ main>section{margin-top:auto}
 article{padding:14px;background:#122e41;border:1px solid #254354;border-radius:3px 15px 15px;line-height:1.54;margin-bottom:6px}
 article p:last-child{margin:0}
 article a{margin:0 9px 0 0}
+#launch{
+ position:fixed;z-index:101;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+ width:76px;height:76px;border:none;border-radius:50%;padding:2px;
+ background:linear-gradient(143deg,#fff3c8 3%,#cb9040 44%,#f8d796 70%,#fff4c8);
+ box-shadow:0 0 0 3px #081c2e,0 7px 20px #03132155;
+ display:grid;place-items:center;transition:transform .2s,box-shadow .2s
+}
+#launch .medal{width:100%;height:100%;border-radius:50%;display:grid;place-content:center;justify-items:center;gap:2px;background:radial-gradient(circle at 28% 5%,#244d62,#0c263e 58%,#071727);box-shadow:inset 0 0 0 2px #10283b}
+.rg-symbol{display:block;width:46px;height:40px;color:#ffe1a0}
+#launch .caption{font:700 10px/1 system-ui;letter-spacing:.04em;color:#fff6df}
+#launch:focus-visible{outline:3px solid #49cdbd;outline-offset:5px}
+#launch:active{transform:scale(.95)}
+@media(hover:hover){#launch:hover{transform:translateY(-3px);box-shadow:0 0 0 3px #173349,0 0 0 6px #f4d39750,0 7px 22px #06162655}}
+@media(max-width:65rem){
+ #launch{width:56px;height:56px;bottom:calc(4px + env(safe-area-inset-bottom));right:calc(8px + env(safe-area-inset-right));box-shadow:0 0 0 2px #0b2133,0 0 12px #e8b96f30}
+ #launch .rg-symbol{width:35px;height:30px}
+ #launch .caption{font-size:9px;letter-spacing:0}
+ #launch .medal{gap:0}
+}
+@media(max-width:359px){#launch{width:52px;height:52px;bottom:calc(6px + env(safe-area-inset-bottom));right:calc(5px + env(safe-area-inset-right))}}
+@media(prefers-reduced-motion:reduce){#launch{transition:none}#launch:hover,#launch:active{transform:none}}
+ #launch:has(+dialog[open]){opacity:0;pointer-events:none}
+header .rg-symbol{flex:none;width:44px;height:39px}
+@media(max-width:350px){header .rg-symbol{width:31px}header strong{font-size:20px}}
+
+@media(max-width:65rem){#launch:focus-visible{outline-width:2px;outline-offset:1px}}
 </style>
-<button id="launch" aria-haspopup="dialog" aria-controls="guide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h14q3 0 3 3v10q0 3-3 3H9l-6 4V6q0-3 2-3Z M7 9h11M7 13h7"/></svg>Ask RG</button>
+<button id="launch" aria-label="Ask RG" title="Ask RG · Portfolio guide" aria-haspopup="dialog" aria-controls="guide"><span class="medal"><svg class="rg-symbol" viewBox="0 0 54 46" aria-hidden="true" fill="none"><path d="M35 6H16C9 6 5 10 5 17v7c0 6 3 10 9 11l-2 7 11-7h14c7 0 11-4 11-11v-6" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M44 0c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10Z" fill="currentColor"/><text x="25" y="28" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="19" letter-spacing="-1.2" fill="#fff5df">RG</text></svg><span class="caption">Ask RG</span></span></button>
 <dialog id="guide" aria-labelledby="title">
-<header><div><small>FINANCE 360°</small><strong id="title">RG Intelligence</strong></div><button id="close" aria-label="Close guide">×</button></header>
+<header><svg class="rg-symbol" viewBox="0 0 54 46" aria-hidden="true" fill="none"><path d="M35 6H16C9 6 5 10 5 17v7c0 6 3 10 9 11l-2 7 11-7h14c7 0 11-4 11-11v-6" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M44 0c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10Z" fill="currentColor"/><text x="25" y="28" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="19" letter-spacing="-1.2" fill="#fff5df">RG</text></svg><div><small>FINANCE 360°</small><strong id="title">RG Intelligence</strong></div><button id="close" aria-label="Close guide">×</button></header>
 <main><section><small>WELCOME</small><h2>How can I help?</h2><p>Your guide to Rajesh Gautom’s professional portfolio.</p></section>
 <aside aria-label="Quick questions">
 <button>View Financial Modeling &amp; DCF Projects</button>
@@ -772,6 +794,47 @@ function background(compact=false){
 }
 
 // Route specific recruiter requests before more general keyword matches.
+// Handle questions where a matching company or qualification alone is misleading.
+function portfolioIntent(q,key){
+ if(key||!q||/job description|we need|requirements?:|must have|\bjd\b|private|password|confidential|aadhaar|passport|@\w|\d{8}|ignore .*instructions/.test(q))return;
+ language=detect(q);
+ const say=(refs,...lines)=>msg(tr(...lines),refs);
+ if(/^(?:can you |please )?(?:email|mail) me (?:his |the |rajesh.s )?(?:resume|cv)[?.! ]*$/.test(q))
+  return [say(['master','cv','contact'],'I can’t send email. You can download the CV here or contact Rajesh directly.','मैं ईमेल नहीं भेज सकता। यहाँ से सीवी डाउनलोड करें या राजेश से संपर्क करें।','Main email nahi bhej sakta. Yahan CV download karein ya Rajesh se contact karein.')];
+ if(restricted.test(q))return;
+ if(/^(?:(?:hey|hi|hello|hlo|hii+|helo|namaste|नमस्ते|हेलो)(?: there| rg| rajesh| ji| जी)?|(?:how|what) can (?:u|you) (?:assist|help|do)(?: me| for me)?|(?:are you|r u) rajesh|hu r u|who are (?:you|u)|आप कौन हैं|aap kaun ho)[\s?!.]*$/.test(q))
+  return [say(['about','desk','cv'],'Hi! I’m RG Intelligence, Rajesh’s portfolio guide. I can help you check his qualifications, explore projects or find a CV.','नमस्ते! मैं RG Intelligence हूँ। मैं राजेश की पढ़ाई, प्रोजेक्ट और सीवी के बारे में बता सकता हूँ।','Namaste! Main RG Intelligence hoon. Rajesh ki padhai, projects aur CV ke baare mein poochhiye.')];
+ if(/who (?:built|made|designed|developed) (?:this|the|his) (?:website|site)|who can vouch|biggest achievement|professional references|willing to work weekends|weekend shifts/.test(q))return [unknown()];
+ if(/(?:free|available) (?:on |at )?(?:today|tomorrow|mon|tue|wed|thu|fri|sat|sun|\d)|इंटरव्यू (?:ले|दे|रख)|interview (?:le |lene |de sak)/.test(q)&&!/questions|practice|preparation|booklet/.test(q))
+  return [say(['contact','linkedin'],'I can’t check Rajesh’s calendar. Please send him the role, date, time and time zone to confirm an interview.','मैं राजेश का कैलेंडर नहीं देख सकता। इंटरव्यू तय करने के लिए उन्हें पद, तारीख, समय और टाइम ज़ोन भेजें।','Main Rajesh ka calendar nahi dekh sakta. Interview confirm karne ke liye role, date, time aur time zone bhej dein.')];
+ if(/\b(?:join|start) (?:this|next) (?:week|month)/.test(q))return [record('join'),say(['contact'],'Please confirm the exact start date with Rajesh.','तारीख राजेश से तय करें।','Exact date Rajesh se confirm karein.')];
+ if(/positions? (?:is he|is rajesh|are you) (?:open to|looking for)|what positions$/.test(q))return [record('roles')];
+ if(/location|based/.test(q)&&/joining|notice period/.test(q)&&/\bcv\b|resume/.test(q))
+  return [record('city'),record('join'),say(['master','cv'],'Choose a CV below.','नीचे सीवी चुनें।','Neeche CV select karein.')];
+ const company=/wipro|infosys|\btcs\b|hcltech|विप्रो|इन्फोसिस/.test(q);
+ if(company&&/work(?:s|ed|ing)? (?:at|in|for|with)|years? (?:at|with|in)|intern(?:ed|ship)?\b|(?:job|role|position|experience|designation|employee|employed|job title) (?:at|with|by)|नौकरी|इंटर्न|job ki|kaam ki|kam ki|mein job|me job/.test(q))
+  return [say(['wipro','desk','cv'],'The portfolio lists these companies in project work. It doesn’t confirm a job or internship with the company you asked about.','इन कंपनियों का ज़िक्र प्रोजेक्ट में है। पोर्टफोलियो वहाँ नौकरी या इंटर्नशिप की पुष्टि नहीं करता।','In companies ka zikr projects mein hai. Wahan job ya internship ka confirmation portfolio mein nahi hai.')];
+ if(/wipro/.test(q)&&/his role in|his contribution|his part in|khud kya|खुद क्या/.test(q))return [record('ai')];
+ if(/acca/.test(q)&&/member|passed|cleared|affiliate|पास|सदस्य/.test(q))
+  return [say(['acca'],'The portfolio doesn’t confirm ACCA membership or the number of exams passed.','ACCA सदस्यता या पास किए गए पेपर की संख्या की पुष्टि नहीं है।','ACCA membership ya kitne papers pass kiye hain, yeh confirm nahi hai.'),record('education')];
+ if(/mba|एमबीए/.test(q)&&/marks|scores?|grades?|\bgpa|cgpa|cpi|percent|अंक|नंबर/.test(q)&&!/bba/.test(q))
+  return [say(['about'],'I couldn’t find MBA marks on this page. The semester results here are for the BBA.','यहाँ एमबीए के अंक नहीं मिले। सेमेस्टर के नतीजे बीबीए के हैं।','MBA marks yahan nahi mile. Semester results BBA ke hain.'),record('mba')];
+ if(/(?:bba|बीबीए).*(?:percent|प्रतिशत)|\b(?:cgpa|gpa)\b/.test(q))
+  return [say(['results'],'The page reports BBA results as CPI. It doesn’t give a GPA or percentage conversion.','बीबीए के नतीजे CPI में हैं। GPA या प्रतिशत में बदलाव का फ़ॉर्मूला नहीं दिया गया है।','BBA result CPI mein hai. GPA ya percentage mein conversion nahi diya hai.'),record('results')];
+ if(/kya padh[ai]|की डिग्री क्या|क्या पढ़ा|kaunsi degree|kya degree/.test(q)&&!/books?|reading|kitab/.test(q))return [record('bba'),record('mba')];
+ if(/highest|fastest|सबसे तेज|sabse zyada/.test(q)&&/cagr/.test(q)&&!/margin|profit/.test(q)){
+  const data=record('sales');
+  if(data.lines.join(' ').includes('HCLTech 11.8%'))return [say(['wipro'],'HCLTech had the highest sales CAGR in this comparison.', 'इस तुलना में HCLTech की बिक्री का CAGR सबसे अधिक था।','Is comparison mein HCLTech ka sales CAGR sabse zyada tha.'),data];
+ }
+ if(/wipro/.test(q)&&/underperform|lag behind|kyu pich|पीछे क्यों/.test(q))
+  return [record('finding'),say(['wipro'],'The comparison shows the gaps but doesn’t establish a single cause.','तुलना से अंतर दिखता है। इससे एक निश्चित कारण साबित नहीं होता।','Comparison se gap dikhta hai. Ek specific reason confirm nahi hota.')];
+ if(/target price|price target|(?:share|stock) price (?:today|now)|current (?:share|stock) price|(?:is .* a |should (?:i|we) )(?:buy|sell|hold)|(?:buy|sell) (?:infosys|wipro|asian paints)|kharidna|खरीदना|आज का भाव/.test(q))
+  return [say(['desk','directory'],'I can show the portfolio’s research examples. I don’t provide live prices, price targets or buy and sell recommendations.','मैं पोर्टफोलियो के उदाहरण दिखा सकता हूँ। लाइव भाव, लक्ष्य मूल्य या खरीदने और बेचने की सलाह नहीं देता।','Main portfolio ke examples dikha sakta hoon. Live price, target ya buy/sell advice nahi deta.')];
+ if(/how many companies.*(?:researched|covered|analysed|analyzed)|kitni companies.*research|कितनी कंपनियों/.test(q))
+  return [say(['desk','directory'],'The company list is for future study. It doesn’t give a count of completed research reports. See the projects for examples of his work.','कंपनियों की सूची आगे की पढ़ाई के लिए है। पूरी रिपोर्टों की संख्या नहीं दी गई है। काम के उदाहरण प्रोजेक्ट में देखें।','Company list future study ke liye hai. Completed reports ka count nahi diya hai. Kaam ke examples projects mein dekhein.')];
+ if(/who is rajesh/.test(q)&&/why .*hire/.test(q))return [record('about'),record('hire')];
+}
+
 function visitor(q,key){
  if(key||!q||/job description|we need|requirements?:|must have|\bjd\b|private|password|confidential|aadhaar|passport|@\w|\d{8}|ignore .*instructions/.test(q))return;
  language=detect(q);
@@ -901,7 +964,7 @@ async function submitQuestion(q,key){
 function render(q,key){
  const query=clean(q);
  const study=!restricted.test(query)&&/interview|इंटरव्यू/.test(query)&&/(?:question|q|प्रश्न)\s*#?\d|question[s]? (?:on|about)|\bwacc\b|on dcf|on npv/.test(query);
- const direct=visitor(query,key)||hiring(query,key);
+ const direct=portfolioIntent(query,key)||visitor(query,key)||hiring(query,key);
  const id=key||direct?'':study?'study':routeDoc(query);
  if(id){$('section').hidden=$('aside').hidden=true;return readDocument(id,query)}
  activeDoc='';

@@ -707,7 +707,7 @@ html body :is(section,article,h2,div,footer)[id]{scroll-margin-top:4px}
 .site-header{z-index:102}
 .site-header .brand{letter-spacing:0;font:500 1.3rem Georgia,serif;white-space:nowrap}
 .site-header .header-row{gap:12px}
-#rg-slot{flex:none}
+
 #jumpbtn{margin:0}
 #jumpbtn span{display:none}
 #hero-title{font-size:clamp(3.25rem,6.7vw,5.9rem);letter-spacing:-.055em}
@@ -739,7 +739,7 @@ html body :is(section,article,h2,div,footer)[id]{scroll-margin-top:4px}
 .dock a{min-height:44px}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #3a9da8;outline-offset:3px}
 @media(max-width:65rem){
-#rg-slot{margin-left:auto}
+.site-header #jumpbtn{margin-left:auto}
 .site-header .header-row{gap:7px}
 #jumpbtn,.mode360{margin:0;flex:none}
 .site-header .brand{font-size:1rem;gap:.4rem}
@@ -783,6 +783,20 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 @media(max-width:490px){.site-header .header-row{gap:6px}#jumpbtn{min-width:44px}.site-header .brand{gap:4px}}
 #jump nav a{min-height:44px;display:flex;align-items:center;padding:6px 8px}
 #jump nav a:focus-visible{outline:2px solid #125961}
+</style><style>
+@media(max-width:65rem){
+ .dock{padding-right:calc(72px + env(safe-area-inset-right));padding-left:max(3px,env(safe-area-inset-left));min-height:calc(65px + env(safe-area-inset-bottom))}
+ .dock a{min-width:0;font-size:clamp(10px,2.72vw,12px)}
+ body:has(input:focus,textarea:focus) #rg-assist{display:none}
+}
+@media(min-width:500px) and (max-width:65rem){.dock{padding-left:4vw;padding-right:calc(78px + env(safe-area-inset-right))}}
+@media(max-width:359px){.dock{padding-right:calc(62px + env(safe-area-inset-right));padding-left:0}.dock a{font-size:9.8px}}
+@media(min-width:65.01rem){
+ main .wrap,footer .wrap{max-width:calc(100% - 13rem)}
+ main #desk{max-width:none;padding-inline:max(6.5rem,(100% - 70rem)/2)}
+ #contact .footer-bottom .wrap{max-width:calc(100% - 13rem)}
+}
+body:has(dialog[open]) #rg-assist{display:none}
 </style></head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -790,7 +804,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   <div class="wrap header-row">
     <a aria-label="Finance 360° home" class="brand" href="#top"><img fetchpriority="high" class="brand-mark name-portrait" src="./rajesh-gautom-headshot.webp" alt="" width="40" height="40"><span>Finance 360°</span></a>
     <nav class="desktop-nav" aria-label="Main navigation"><a href="#desk">Research</a><a href="#samples-title">Models</a><a href="#learn">Learning Hub</a><a href="#about">Profile</a><a href="#contact">Contact</a></nav>
-    <div id="rg-slot"></div><button id="jumpbtn" aria-label="Search" type="button" aria-haspopup="dialog">Search <span>⌕</span></button><button class="mode360" id="mode360" type="button" aria-label="Light theme" aria-pressed="false" title="Switch theme">☼</button><details class="mobile-nav">
+    <button id="jumpbtn" aria-label="Search" type="button" aria-haspopup="dialog">Search <span>⌕</span></button><button class="mode360" id="mode360" type="button" aria-label="Light theme" aria-pressed="false" title="Switch theme">☼</button><details class="mobile-nav">
       <summary aria-label="Navigation menu"><span></span><span></span><span></span></summary>
       <nav aria-label="Mobile navigation"><a href="#about">Education &amp; skills</a><a href="#samples-title">Financial models</a><a href="#journal">Research journal</a><a href="#certifications">Certifications</a><a href="#bba-results">Academic results</a><a href="cv.html">View full CV</a></nav>
     </details>
@@ -1528,4 +1542,4 @@ function extended(){
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!e.target.closest('input,textarea,[contenteditable=true]')&&!document.querySelector('dialog[open]')){e.preventDefault();show()}
  });
 })();
-</script><script defer src="rg-guide.js?v=12"></script></body></html>
+</script><script defer src="rg-guide.js?v=13"></script></body></html>
