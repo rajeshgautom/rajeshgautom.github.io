@@ -263,7 +263,7 @@ function detect(q){
 }
 // Private by construction: only selected public sections and fixed navigation targets are used.
 const roles=[
- ['equity','Equity Research',/equity research|\ber\b|इक्विटी/,'wipro'],
+ ['equity','Equity Research',/stock research|equity research|\ber\b|इक्विटी/,'wipro'],
  ['valuation','Valuation',/valuation|वैल्यूएशन/,'dcf'],
  ['fpa','FP&A',/fp\s*(?:&|and|n)?\s*a\b|financial planning|एफपी/,'fpa'],
  ['modelling','Financial Modelling',/modell?ing|मॉडलिंग/,'excel'],
@@ -277,7 +277,7 @@ let topic='',misses=0,last=[];
 const msg=(line,refs=[],choices=[])=>({lines:[line],refs,choices});
 const unknown=()=>msg(tr('I couldn’t confirm that detail in the public portfolio. Rajesh can clarify it directly.','सार्वजनिक पोर्टफोलियो में इसकी पुष्टि नहीं मिली। राजेश से सीधे पूछ सकते हैं।','Public portfolio mein yeh confirm nahi hai. Rajesh se seedha poochh sakte hain.'),['linkedin','contact']);
 function clean(q){
- const fixes={waccc:'wacc',waac:'wacc',dcff:'dcf',cgar:'cagr',rocce:'roce',hedgng:'hedging',meaining:'meaning',meanig:'meaning',defination:'definition',formulla:'formula',resuem:'resume',resum:'resume',skils:'skills',sklls:'skills',qulification:'qualification',qulifications:'qualification',projets:'projects',projcts:'projects',eduction:'education',expreince:'experience',exprience:'experience',explaination:'explanation',portfoilo:'portfolio',protfolio:'portfolio',portflio:'portfolio',edu:'education',qual:'qualification',loc:'location',np:'notice period',doj:'joining',exp:'experience',proj:'projects',sal:'salary',yr:'year',yrs:'years',resumee:'resume',wipor:'wipro',infosis:'infosys',modling:'modeling',finacial:'financial',valution:'valuation',educaton:'education',experiance:'experience',contct:'contact',certifcate:'certificate',bengluru:'bengaluru',cvv:'cv'};
+ const fixes={resrch:'research',reserch:'research',equty:'equity',equiy:'equity',waccc:'wacc',waac:'wacc',dcff:'dcf',cgar:'cagr',rocce:'roce',hedgng:'hedging',meaining:'meaning',meanig:'meaning',defination:'definition',formulla:'formula',resuem:'resume',resum:'resume',skils:'skills',sklls:'skills',qulification:'qualification',qulifications:'qualification',projets:'projects',projcts:'projects',eduction:'education',expreince:'experience',exprience:'experience',explaination:'explanation',portfoilo:'portfolio',protfolio:'portfolio',portflio:'portfolio',edu:'education',qual:'qualification',loc:'location',np:'notice period',doj:'joining',exp:'experience',proj:'projects',sal:'salary',yr:'year',yrs:'years',resumee:'resume',wipor:'wipro',infosis:'infosys',modling:'modeling',finacial:'financial',valution:'valuation',educaton:'education',experiance:'experience',contct:'contact',certifcate:'certificate',bengluru:'bengaluru',cvv:'cv'};
  const words='education qualification experience internship projects modelling modeling financial valuation certificate contact resume infosys wipro skills excel graduation research availability analysis portfolio website explain assistant qualifications'.split(' ');
  const near=(a,b)=>{
  if(Math.abs(a.length-b.length)>1)return false;
@@ -1098,7 +1098,7 @@ function termGuide(q,key){
   const explicit=askDefinition||/explain|samjh|समझ|example|difference| vs |what does|समझा/.test(t);
   if(/wipro|infosys|asian paints|विप्रो|इन्फोसिस/.test(t)&&!explicit)return;
   if(go&&!meaning&&!exact)return;
-  if(!meaning&&!go&&(!exact||!/^(?:roce|roe|roa|wacc|fcff|fcfe|eps|ebitda|ebit|capex|dso|kpi|isin|xlookup|sumifs|cagr|opm|pe ratio|terminal value|asset turnover|working capital|hedging|moat)$/.test(t)))return;
+  if(!meaning&&!go&&!styleOf(t)&&(!exact||!/^(?:roce|roe|roa|wacc|fcff|fcfe|eps|ebitda|ebit|capex|dso|kpi|isin|xlookup|sumifs|cagr|opm|pe ratio|terminal value|asset turnover|working capital|hedging|moat)$/.test(t)))return;
   const hits=[];
   for(const entry of terms)for(const name of entry.names){
    const pos=padded.indexOf(' '+name+' ');
@@ -1149,15 +1149,126 @@ function headingMatch(q){
 }
 
 
+
+// Keep only a public topic, language and presentation mode. Clear on topic change.
+const teaching={"roce": ["Imagine a shop. For every ₹100 tied up in it, how much does it earn before interest and taxes?", "दुकान में लगे हर ₹100 से ब्याज और कर से पहले कितना मुनाफ़ा हुआ?", "Dukaan mein lage har ₹100 se byaaj aur tax se pehle kitna profit hua?", "A shop uses ₹2 lakh of capital and earns ₹30,000 before interest and taxes. ₹30,000 ÷ ₹2,00,000 × 100 = 15%.", "एक दुकान में ₹2 लाख लगे। ब्याज और कर से पहले ₹30,000 बचे। ₹30,000 ÷ ₹2,00,000 × 100 = 15%।", "Dukaan mein ₹2 lakh lage. Interest aur tax se pehle ₹30,000 bache. ₹30,000 ÷ ₹2,00,000 × 100 = 15%.", "It helps compare how efficiently similar businesses use capital to generate operating profit.", "इससे पता चलता है कि एक जैसे कारोबार लगी पूँजी का कितना अच्छा उपयोग करते हैं।", "Similar businesses mein kisne capital se zyada operating profit banaya, yeh compare kar sakte hain."], "dcf": ["Imagine buying a business. What would you pay today for the money it could bring in later?", "अगर आप कारोबार खरीदें तो आगे मिलने वाले पैसों की आज क्या कीमत होगी?", "Agar aap business kharidein, to usse future mein milne wale paise ki aaj kya keemat hai?", "A customer will pay ₹110 in one year. At a required return of 10%, that payment is worth ₹110 ÷ 1.10 = ₹100 today.", "ग्राहक एक साल बाद ₹110 देगा। 10% की अपेक्षित दर पर आज इसका मूल्य ₹110 ÷ 1.10 = ₹100 है।", "Customer ek saal baad ₹110 dega. 10% return chahiye to aaj us payment ki value ₹110 ÷ 1.10 = ₹100 hai.", "It lets you compare a price today with future cash receipts. A higher discount rate reduces the present value of positive future cash flows.", "इससे आज की कीमत और भविष्य में मिलने वाली नकदी की तुलना होती है। दर बढ़ने पर भविष्य की प्राप्ति का आज का मूल्य घटता है।", "Aaj ki price ko future cash se compare kar sakte hain. Discount rate badhne par future mein milne wale paise ki present value girti hai."], "wacc": ["A business gets money from lenders and owners. WACC combines what each source costs.", "कारोबार को मालिकों और कर्ज़ देने वालों से पैसा मिलता है। WACC दोनों की औसत लागत बताता है।", "Company ko loan aur owners se paisa milta hai. Dono ka hissa dekh kar average cost nikalte hain.", "A business funds 60% with equity costing 12% and 40% with debt costing 6% after tax. Its blended cost is 7.2% + 2.4% = 9.6%.", "60% पूँजी की लागत 12% और बाकी कर्ज़ की कर के बाद लागत 6% है। औसत लागत 7.2% + 2.4% = 9.6% है।", "60% equity ki cost 12% aur 40% debt ki tax ke baad cost 6% hai. Total cost 7.2% + 2.4% = 9.6%.", "It can be used to discount cash flows to the firm when the risk and financing assumptions match.", "जोखिम और वित्तपोषण की मान्यताएँ मेल खाएँ तो इससे फर्म के नकदी प्रवाह का वर्तमान मूल्य निकाल सकते हैं।", "Risk aur financing match karein to firm ke cash flows ko is rate se discount kar sakte hain."], "cagr": ["If sales grew at the same rate every year, what rate would connect the first and last figures?", "अगर बिक्री हर साल एक ही दर से बढ़ती तो शुरुआती रकम से अंतिम रकम तक पहुँचने की दर क्या होती?", "Agar sales har saal ek hi rate se badhti, to start se end tak pahunchne ka rate kya hota?", "Sales go from ₹100 to ₹121 in two years. ₹100 × 1.10 × 1.10 = ₹121, so CAGR is 10%.", "दो साल में बिक्री ₹100 से ₹121 हुई। ₹100 × 1.10 × 1.10 = ₹121, यानी सालाना 10%।", "Do saal mein sales ₹100 se ₹121 hui. ₹100 × 1.10 × 1.10 = ₹121, yaani 10% CAGR.", "It makes growth rates comparable over the same period, but hides year-to-year swings.", "इससे समान अवधि की वृद्धि की तुलना होती है, पर हर साल का उतार-चढ़ाव नहीं दिखता।", "Same period mein growth compare hoti hai, lekin har saal ka utaar-chadhaav nahi dikhta."], "npv": ["After allowing for the time value of money, how many rupees would a project add today?", "समय की कीमत जोड़कर देखें तो परियोजना आज कितने रुपये का फायदा देती है?", "Paise ki time value ko dekh kar project aaj kitne rupaye ka fayda deta hai?", "A machine costs ₹90 now and returns ₹110 in a year. At 10%, the receipt is worth ₹100 today. NPV = ₹100 − ₹90 = ₹10.", "मशीन ₹90 की है। एक साल बाद ₹110 मिलेंगे। 10% की दर पर आज का मूल्य ₹100 है। NPV = ₹100 − ₹90 = ₹10।", "Machine ₹90 ki hai. Ek saal baad ₹110 milenge. 10% par aaj ki value ₹100 hai. NPV = ₹100 − ₹90 = ₹10.", "Positive NPV means the estimated cash flows cover the required return and leave extra value.", "धनात्मक NPV बताता है कि अनुमानित नकदी से अपेक्षित रिटर्न के बाद भी मूल्य बचा है।", "Positive NPV ka matlab hai required return ke baad bhi estimated value bachi."], "irr": ["At what rate would the project just break even in today’s money?", "किस दर पर भविष्य की कमाई का आज का मूल्य शुरुआती लागत के बराबर होगा?", "Kis rate par future receipts ki present value shuru ki cost ke barabar hogi?", "Pay ₹100 now and get ₹110 in one year. At 10%, ₹110 ÷ 1.10 = ₹100. The IRR is 10%.", "आज ₹100 लगाकर एक साल बाद ₹110 मिले। 10% पर ₹110 ÷ 1.10 = ₹100। IRR 10% है।", "Aaj ₹100 lagaye aur ek saal baad ₹110 mile. ₹110 ÷ 1.10 = ₹100, isliye IRR 10% hai.", "For an initial investment followed by positive receipts, you can compare IRR with the required return.", "पहले निवेश और फिर केवल प्राप्तियाँ हों तो IRR की तुलना अपेक्षित रिटर्न से कर सकते हैं।", "Pehle investment aur baad mein sirf receipts hon to IRR ko required return se compare karte hain."]};
+let thread=null;
+function styleOf(q){
+ if(/(?:only|just|sirf|सिर्फ|बस|केवल).*(?:formula|सूत्र)|^(?:its |iska |the |what is the )?(?:formula|सूत्र|फॉर्मूला)(?: only| please| batao| बताओ)?$/.test(q))return 'formula';
+ if(/example|illustrat|uda+h|misaal|उदाहरण|मिसाल/.test(q))return 'example';
+ if(/(?:why .*matter|why .*important|what.*useful|why should|kyu.*zarur|fayda|महत्व|क्यों)/.test(q))return 'why';
+ if(/simplify|simple|simpler|simplif|easy|beginner|another way|differently|rephrase|other words|like im|like i am|asaan|asan|आसान|सरल/.test(q))return 'simple';
+ if(/\b(short|shorter|brief|briefly|concise|one (?:line|sentence)|one liner|summary|summarize|summarise)\b|संक्षेप|एक लाइन/.test(q))return 'short';
+ return '';
+}
+function termView(items,mode){
+ return items.map(x=>{
+  const row=teaching[x.names[0]]||[];
+  const sample=row[3+language]||x.example;
+  let text=x.desc[language];
+  if(mode==='formula')text=x.formula||tr('There is no single formula listed for this term.','इस शब्द के लिए एक तय सूत्र दर्ज नहीं है।','Is term ka ek fixed formula listed nahi hai.');
+  if(mode==='simple')text=row[language]||text+(sample?'\n'+sample:'');
+  if(mode==='example')text=sample||tr('No worked example is listed. See the related section below.','इसका उदाहरण दर्ज नहीं है। नीचे संबंधित हिस्सा देखें।','Iska example listed nahi hai. Neeche related section dekhein.');
+  if(mode==='why')text=row[6+language]||tr('For context, see the related section below.','संदर्भ के लिए नीचे का लिंक देखें।','Context ke liye neeche ka link dekhein.')+' '+text;
+  return msg(mode==='formula'&&items.length===1?text:x.title+(mode==='short'?' — ':'\n')+text,[x.ref]);
+ });
+}
+function retain(kind,rows,items=[],mode=''){
+ thread={kind,items,mode,lang:language};return rows;
+}
+function adapt(q,key){
+ const prev=thread;thread=null;
+ if(key||!q||q.length>180||restricted.test(q)||/private|personal|ignore|password|confidential|job description|we need|must have|interview question|salary|resume|सीवी|\bcv\b/.test(q))return;
+ const t=normTerm(q)
+ .replace(/\b(?:simplify that|simplify it|make it simpler|break it down|i didnt get (?:it|that)|i dont understand|samajh nahi aaya|samajh nhi aya|samajh nai aaya|samajh nahi aya|dusre tarike se samjhao|alag tarike se batao)\b|समझ नहीं आया|आसान शब्दों में समझाइए/g,'simple')
+ .replace(/\b(?:could you give me|can you give me|give us|provide|give me|give)\b/g,'give me')
+ .replace(/\b(?:examples|eg|exampel|exmple|misaal|udaharan)\b/g,'example')
+ .replace(/\b(?:in a nutshell|in short|briefly|summarize it|sum it up|one liner|short me|chhota karke)\b/g,'short')
+ .replace(/\b(?:real world|practical|numerical|worked)\b/g,'real life')
+ .replace(/\b(?:only the formula|just the equation|formula only|bas formula|only formula|formula please)\b/g,'formula')
+ .replace(/\s+/g,' ').trim();
+ const mode=styleOf(t)||(/^(?:detail|details|more detail|go deeper|elaborate|in detail|explain in detail|aur detail mein batao|detail mein batao|detail me samjhao|विस्तार से बताओ)$/.test(t)?'detail':'');
+ const lang=guideLanguage(q);
+ const setLanguage=()=>{language=lang||(/\b(samajh|sirf|batao|samjhao|samjhaiye|dikhao|kyun|kaise|alag|chhota)\b/.test(q)?2:0)||(/english|अंग्रेज|^(what|how|why|explain|can|give|in |show|is |tell|another|make|say)/.test(t)?0:prev?.lang||0)};
+ const follow=/^(?:aur |सिर्फ |another |some |ab |please |sirf |just |only |give me |show me |tell me |can you |could you |explain |say |make |it |this |that |iska |ek |real life |a |an |with |in |one |more |thoda |mujhe |koi |the |using |और |एक |बस |इसे |इसे और )*(?:simple|simpler|short|shorter|brief|briefly|one sentence|one line|sentence|line|another way|differently|other words|rephrase|example|formula|easy|simplify|like im \d+|like i am \d+|like a beginner|why does (?:this|it|that) matter|why is (?:this|it|that) important|what is the formula|what is its formula|aasaan|asaan|asan|उदाहरण|आसान|सूत्र|सरल|फॉर्मूला|एक लाइन|संक्षेप|इसका सूत्र|क्यों जरूरी है)(?: (?:terms|words|language|way|mein|me|do|batao|bataye|bataiye|se|samjhao|samjhaiye|please|only|in|hindi|english|hinglish|में|बताओ|दीजिए|दो|समझाओ|बताइए|भाषा|शब्दों|बताएं))*$/;
+ if(prev?.kind==='term'&&mode&&(follow.test(t)||mode==='detail')){
+  if(mode==='detail'){
+   setLanguage();recentTerms=prev.items;
+   return retain('term',prev.items.map(x=>{const r=teaching[x.names[0]]||[];return msg([x.title,x.desc[language],x.formula,r[3+language]||x.example,r[6+language]].filter(Boolean).join('\n'),[x.ref])}),prev.items);
+  }
+  setLanguage();recentTerms=prev.items;
+  const next=mode==='simple'&&prev.mode==='simple'&&prev.lang===language&&prev.items.every(x=>teaching[x.names[0]]||x.example)?'example':mode;
+  return retain('term',termView(prev.items,next),prev.items,next);
+ }
+ if(prev?.kind==='term'&&/^(?:where (?:did|does|has) (?:he|rajesh) use (?:it|this)|show me where (?:he|rajesh) used (?:it|this)|where can i see (?:it|this)|where is it used|kahan use kiya|link do)$/.test(t)){
+  setLanguage();recentTerms=prev.items;
+  const item=prev.items[0];
+  const rows=item.ref==='dcf'&&item.names[0]==='dcf'?[record('dcf')]:navAnswer(prev.items.map(x=>x.ref));
+  return retain('term',rows,prev.items);
+ }
+ if(prev?.kind==='term'&&/^(?:in )?(?:hindi|english|hinglish|हिंदी|हिन्दी)(?: mein| me| में)?(?: samjhao| batao| please| समझाओ)?$/.test(t)&&prev.mode&&prev.mode!=='formula'){
+  setLanguage();recentTerms=prev.items;
+  return retain('term',termView(prev.items,prev.mode),prev.items,prev.mode);
+ }
+ const firm=/wipro|विप्रो/.test(t);
+ const evidence=/^(?:can you |could you |please )?(?:back (?:that|this|it) up with numbers|show (?:me )?(?:the )?(?:numbers|data|figures)|numbers|evidence|proof|kitna|numbers dikhao|आंकड़े दिखाओ)$/.test(t);
+ if(prev?.kind==='wipro'&&evidence){setLanguage();return retain('wipro',[record('sales')])}
+ if(prev?.kind==='wipro'&&mode&&follow.test(t)){
+   setLanguage();
+   return retain('wipro',mode==='example'?[record('sales')]:[record('finding')]);
+ }
+ if(firm&&!/intern|job|role|employment|made|ai usage|verified|source|forecast|share price|margin|profit|stock|meaning|full form|formula|workbook|report|assumption|target price/.test(t)){
+  language=lang;
+  if(/how fast|sales.*(?:badh|badhi|grow|grew)|revenue.*(?:grow|grew)|grow.*peer|बिक्री.*बढ़|growth.*competitor/.test(t))return retain('wipro',[record('sales'),record('finding')]);
+  if(/what (?:did|has).*?(?:find|learn|conclude|discover)|what.*(?:takeaway|conclusion|key finding)|kya (?:mila|nikla|pata chala)|निष्कर्ष/.test(t))return retain('wipro',[record('finding'),record('sales')]);
+ }
+ const profile=prev?.kind==='profile';
+ if(profile&&/^(?:examples?|example do|give me (?:a |an |some )?(?:example|work sample)|show me (?:an example|his work)|projects dikhao)$/.test(t)){
+  setLanguage();return retain('wipro',[record('peers'),record('finding')]);
+ }
+ if(/(?:worth interviewing|sets (?:him|rajesh) apart|why (?:interview|shortlist) (?:him|rajesh)|why should .*consider him|what makes (?:him|rajesh) stand out|hire kyun|क्यों चुनें)/.test(t)){
+  language=lang;return retain('profile',[record('hire'),record('finding')]);
+ }
+ if(profile&&mode==='detail'){setLanguage();return retain('profile',[background(),record('tools')])}
+ if((profile&&follow.test(t)&&mode)||/pitch.*(?:candidate|rajesh)|(?:candidate|rajesh).*pitch|(?:short|one line|brief).*about rajesh/.test(t)){
+  setLanguage();const bio=background(true);
+  if(/pitch/.test(t))return retain('profile',[bio]);
+  const first=bio.lines[0].split(/(?<=[.।])\s+/);
+  if(language===2&&first[1]?.includes('MBA'))first[0]+=' '+first[1];
+  return retain('profile',[msg(first[0],['about','cv'])]);
+ }
+}
+
+
 function render(q,key){
  const {query,rows:social,identity}=conversation(q,key);
  const study=!restricted.test(query)&&/interview|इंटरव्यू/.test(query)&&/(?:question|q|प्रश्न)\s*#?\d|question[s]? (?:on|about)|\bwacc\b|on dcf|on npv/.test(query);
- const guideResult=termGuide(query,key);
+ const prior=thread;
+ const adapted=adapt(query,key);
+ const shift=prior?.kind==='term'&&/^(?:what about |and |how about |aur |अब |और )/.test(query)?normTerm(query).replace(/^(?:what about |and |how about |aur |अब |और )/,''):'';
+ const newTerm=shift&&terms.find(x=>x.names.includes(shift));
+ let guideResult=adapted||termGuide(newTerm?(guideLanguage(query)===1?shift+' का अर्थ':guideLanguage(query)===2?shift+' ka matlab':'meaning of '+shift):query,key);
+ if(guideResult&&!adapted&&recentTerms.length){
+  const items=recentTerms;
+  const repeated=prior?.kind==='term'&&items.length===prior.items.length&&items.every((x,i)=>x===prior.items[i])&&prior.lang===language;
+  let mode=styleOf(normTerm(query));
+  if(!mode&&repeated&&!/where|kahan|link|कहाँ|hindi|english|हिंदी|hinglish|meaning of|का अर्थ|ka matlab/.test(query))mode=prior.mode==='simple'?'short':'simple';
+  if(mode)guideResult=termView(items,mode);
+  if(!mode&&items.length===2&&items.every(x=>['irr','npv'].includes(x.names[0]))&&/difference|compare| vs |farq|antar|अंतर/.test(query)){
+   guideResult.unshift(msg(tr('NPV tells you how much value a project adds in money. IRR expresses its return as a percentage.','NPV रकम में बताता है कि परियोजना कितना मूल्य जोड़ती है। IRR प्रतिशत में रिटर्न बताता है।','NPV batata hai kitne rupaye ka fayda hai. IRR return ko percentage mein batata hai.')));
+  }
+  retain('term',guideResult,items,mode);
+ }
  const direct=guideResult||social||portfolioIntent(query,key)||visitor(query,key)||hiring(query,key);
  const id=key||direct?'':study?'study':routeDoc(query);
  if(id){$('section').hidden=$('aside').hidden=true;return readDocument(id,query)}
  activeDoc='';
  const rows=direct||recruiter(query,key)||contextual(query,key)||reply(query,key);
+ if(!thread&&!restricted.test(query)){
+  const refs=rows.flatMap(x=>x.refs);
+  if(refs.includes('wipro')&&/wipro|विप्रो/.test(query))retain('wipro',rows);
+  else if((refs.includes('about')&&refs.includes('cv'))||key==='about')retain('profile',rows);
+ }
  if(identity&&!social&&rows.some(r=>r.refs?.length))rows.unshift(msg(tr('I’m RG Intelligence, Rajesh’s portfolio guide.','मैं राजेश का पोर्टफोलियो गाइड RG Intelligence हूँ।','Main Rajesh ka portfolio guide RG Intelligence hoon.')));
  $('section').hidden=$('aside').hidden=true;
  const box=document.createElement('article');
@@ -1178,7 +1289,7 @@ function render(q,key){
 }
 function clear(){
  session++;studyBook='';lessonIndex=0;documentCache.clear();activeDoc="";recentProjects=[];
- recentTerms=[];topic='';misses=language=0;last=[];log.replaceChildren();input.value='';input.rows=1;busy=false;pending.hidden=true;syncSend();
+ thread=null;recentTerms=[];topic='';misses=language=0;last=[];log.replaceChildren();input.value='';input.rows=1;busy=false;pending.hidden=true;syncSend();
  $('section').hidden=$('aside').hidden=false;main.scrollTop=0;
 }
 root.querySelectorAll('aside button').forEach((b,i)=>b.onclick=()=>{submitQuestion('', ['models','education','contact'][i]);input.focus()});
