@@ -277,8 +277,8 @@ let topic='',misses=0,last=[];
 const msg=(line,refs=[],choices=[])=>({lines:[line],refs,choices});
 const unknown=()=>msg(tr('I couldn’t confirm that detail in the public portfolio. Rajesh can clarify it directly.','सार्वजनिक पोर्टफोलियो में इसकी पुष्टि नहीं मिली। राजेश से सीधे पूछ सकते हैं।','Public portfolio mein yeh confirm nahi hai. Rajesh se seedha poochh sakte hain.'),['linkedin','contact']);
 function clean(q){
- const fixes={edu:'education',qual:'qualification',loc:'location',np:'notice period',doj:'joining',exp:'experience',proj:'projects',sal:'salary',yr:'year',yrs:'years',resumee:'resume',wipor:'wipro',infosis:'infosys',modling:'modeling',finacial:'financial',valution:'valuation',educaton:'education',experiance:'experience',contct:'contact',certifcate:'certificate',bengluru:'bengaluru',cvv:'cv'};
- const words='education qualification experience internship projects modelling modeling financial valuation certificate contact resume infosys wipro skills excel graduation research availability analysis'.split(' ');
+ const fixes={resuem:'resume',resum:'resume',skils:'skills',sklls:'skills',qulification:'qualification',qulifications:'qualification',projets:'projects',projcts:'projects',eduction:'education',expreince:'experience',exprience:'experience',explaination:'explanation',portfoilo:'portfolio',protfolio:'portfolio',portflio:'portfolio',edu:'education',qual:'qualification',loc:'location',np:'notice period',doj:'joining',exp:'experience',proj:'projects',sal:'salary',yr:'year',yrs:'years',resumee:'resume',wipor:'wipro',infosis:'infosys',modling:'modeling',finacial:'financial',valution:'valuation',educaton:'education',experiance:'experience',contct:'contact',certifcate:'certificate',bengluru:'bengaluru',cvv:'cv'};
+ const words='education qualification experience internship projects modelling modeling financial valuation certificate contact resume infosys wipro skills excel graduation research availability analysis portfolio website explain assistant qualifications'.split(' ');
  const near=(a,b)=>{
  if(Math.abs(a.length-b.length)>1)return false;
  let i=0;while(i<a.length&&a[i]===b[i])i++;
@@ -425,7 +425,7 @@ function reply(raw,forced){
  }
  if(/\b(?:speak|talk|meet)\b|संपर्क/.test(q))return [record('contact')];
  misses++;
- return [msg(misses===1?tr('Could you please rephrase that so I can better understand your question?','क्या आप अपना सवाल दूसरे शब्दों में पूछ सकते हैं?','Kya aap apna sawaal thoda alag tarah se poochh sakte hain?'):tr('Thanks for your patience. I can only check Rajesh’s public portfolio. Could you name the project or skill you mean?','धन्यवाद। मैं केवल राजेश का सार्वजनिक पोर्टफोलियो देख सकता हूँ। कृपया प्रोजेक्ट या कौशल का नाम बताएँ।','Shukriya. Main sirf Rajesh ka public portfolio dekh sakta hoon. Project ya skill ka naam bata sakte hain?'))];
+ return [msg(tr('I’m not sure which part of Rajesh’s portfolio you mean. Could you pick a topic or add a little detail?','आप राजेश के पोर्टफोलियो के किस हिस्से के बारे में पूछ रहे हैं? नीचे चुनें या सवाल में थोड़ा और बताएं।','Aap Rajesh ke portfolio ka kaunsa hissa dekhna chahte hain? Neeche topic chunein ya thoda aur batayein.'),[],[['about',tr('About Rajesh','राजेश के बारे में','Rajesh ke baare mein')],['projects',tr('Finance projects','फाइनेंस प्रोजेक्ट','Finance projects')],['tools',tr('Skills and tools','कौशल और टूल','Skills aur tools')]])];
  }
  misses=0;last=[...keys];output.push(...last.map(record));
  if(role&&!practice&&!cv&&/hiring|hire|fit|analyst|position|role|suitable/.test(q)){
@@ -961,14 +961,88 @@ async function submitQuestion(q,key){
  }finally{if(epoch===session){pending.hidden=true;busy=false;syncSend()}}
 }
 
+// Parse social phrases only at word boundaries. Route substantive requests to
+// the original portfolio and document handlers, preserving the original preview.
+function conversation(raw,key){
+ const original=clean(raw);
+ if(key||!original||original.length>300||restricted.test(original)||/ignore .*instructions|job description|\bjd\b|must have|we need|requirements?:/.test(original))return {query:original};
+ const aliases={hlo:'hello',helo:'hello',hellow:'hello',heloo:'hello',hllo:'hello',haloo:'hello',helllo:'hello',hay:'hey',hiii:'hi',hii:'hi',heyy:'hey',heyyy:'hey',hye:'hey',hu:'who',whu:'who',whi:'who',wht:'what',wat:'what',wot:'what',wats:'whats',whatsup:'whats up',hw:'how',howz:'hows',hru:'how are you',wyd:'what are you doing',wru:'who are you',doin:'doing',doign:'doing',diong:'doing',dong:'doing',u:'you',yu:'you',yuo:'you',youu:'you',r:'are',ar:'are',ur:'your',urself:'yourself',abt:'about',plz:'please',pls:'please',explane:'explain',explian:'explain',portfoliyo:'portfolio',portfoilo:'portfolio',protfolio:'portfolio',portflio:'portfolio',portfollio:'portfolio',portpolio:'portfolio',porfolio:'portfolio',portoflio:'portfolio',webiste:'website',resuem:'resume',kr:'kar',rhe:'rahe',whts:'whats',krte:'karte',saktey:'sakte',konse:'kaunse',btao:'batao',plzz:'please'};
+ const text=original.replace(/^(?:ok(?:ay)?|please|pls|plz)[,!. ]+(?=\S)/,'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]|[.,;:!?"।…]+/gu,' ').replace(/\b[a-z]+\b/g,w=>{
+  if(/^h+i+$/.test(w))return 'hi';
+  if(/^he+l+o+w*$/.test(w))return 'hello';
+  if(/^he+y+$/.test(w))return 'hey';
+  return Object.hasOwn(aliases,w)?aliases[w]:w;
+ }).replace(/\s+/g,' ').trim();
+ let rest=text.replace(/^(?:please |could you (?:please )?tell me |can you (?:please )?tell me |tell me )(?:something |a little )?(?=who you are|about yourself|who are you|what you do)/,'').replace(/^who you are$/,'who are you').replace(/^about yourself$/,'introduce yourself'),kind='',identity=false;
+ const segments=[
+ ['identity',/^(?:who you are|what is your job|whats your job|what are you|(?:can you )?tell me (?:something )?about yourself)(?= |$)(?! doing)/],
+ ['well',/^(?:whats going on|how is it going|how is your day|are you around|how have you been)/],
+ ['activity',/^(?:(?:aap |tum |ap )?kya (?:karte|karti) (?:ho|hain|hai)|(?:आप |तुम )?क्या करते (?:हैं|हो))/],
+ ['help',/^(?:how do you assist visitors|what are your capabilities|what kind of questions can i ask(?: you)?|how do i use this)/],
+ ['hello',/^(?:hi|hello|hey|good (?:morning|afternoon|evening)|namaste|namaskar|राम राम|हाय|हेलो|नमस्ते|नमस्कार)(?: (?:there|again|ji|जी|buddy|bro|friend|sir|bhai))?(?: rg(?: intelligence)?)?/],
+ ['well',/^(?:how (?:are )?you(?: doing| feeling)?|hows (?:it going|your day)|whats up|are you there|(?:aap |tum )?kaise (?:ho|hain)(?: bhai)?|(?:आप |तुम )?कैसे (?:हैं|हो))(?: today| now)?/],
+ ['identity',/^(?:who (?:exactly )?(?:are )?you(?: exactly)?|who is (?:rg(?: intelligence)?|this)|are you (?:a |an )?(?:bot|ai(?: assistant)?|human|real|rajesh(?: gautom)?)|what(?:s| is) your name|who am i (?:talking|speaking) to|your name|(?:can you )?introduce yourself|tell me about yourself|(?:aap|tum|ap) (?:kaun|kon) (?:ho|hain)|(?:आप|तुम) कौन (?:हैं|हो)|आपका नाम क्या है)/],
+ ['activity',/^(?:what (?:are )?you doing|what do you do|(?:aap |ap |tum )?kya kar (?:rahe|rhe|rha|raha|rhi|rahi|te|sakte) (?:ho|hain|hai)|(?:आप |तुम )?क्या कर (?:रहे|रही|सकते) (?:हैं|हो))(?: here| right now| now| today| abhi)?/],
+ ['help',/^(?:how (?:can|could|will|do) you (?:help|assistant|assist|guide|support)(?: me| us)?|what can (?:i ask you|you do(?: for me)?)|(?:can|could|will) you (?:please )?(?:please )?(?:help|assist|guide)(?: me| us)?|what is your (?:purpose|role|function)|help|aap meri (?:help|madad) kaise kar sakte ho|आप मेरी मदद कैसे कर सकते हैं)/],
+ ['method',/^how do you work/],
+ ['thanks',/^(?:thank you|thanks|thank u|shukriya|धन्यवाद)(?: so much| a lot| for (?:the|your) help)?/]
+ ];
+ for(let n=0;n<12&&rest;n++){
+  const hit=segments.find(([,re])=>{const m=rest.match(re);return m&&(!rest[m[0].length]||rest[m[0].length]===' ')});
+  if(!hit)break;
+  if(hit[0]==='identity')identity=true;
+  if(!kind||hit[0]!=='hello')kind=hit[0];
+  rest=rest.replace(hit[1],'').trim().replace(/^(?:and |also |please |then |but |aur |और )+/,'').replace(/^(?:please|rg|sir|ji|bhai|bro|rajesh)$/,'');
+ }
+ language=detect(text);
+ if(!language&&/\b(tum|samjhao|namaskar|aap|kon ho)\b/.test(text))language=2;
+ const result=rows=>{misses=0;return {query:original,rows}};
+ const intro=tr('I’m RG Intelligence, the guide to Rajesh Gautom’s finance portfolio.','मैं RG Intelligence हूँ। मैं राजेश गौतम का फाइनेंस पोर्टफोलियो समझने में मदद करता हूँ।','Main RG Intelligence hoon, Rajesh Gautom ke finance portfolio ka guide.');
+ if(!rest&&kind){
+  if(kind==='well')topic='tour';
+  const responses={
+   hello:tr('Hello! How can I help you explore Rajesh’s portfolio?','नमस्ते! राजेश के सार्वजनिक पोर्टफोलियो में आप क्या देखना चाहेंगे?','Namaste! Rajesh ke portfolio mein aap kya dekhna chahenge?'),
+   well:tr('I’m here and ready to help. Would you like a quick tour of Rajesh’s work?','मैं यहाँ हूँ। क्या आप राजेश के काम का छोटा परिचय चाहेंगे?','Main yahin hoon. Rajesh ke kaam ka quick overview chahiye?'),
+   identity:intro,
+   activity:tr('I’m here to help you explore Rajesh’s work. I can explain his Wipro comparison, walk you through the Infosys valuation or find a CV for your role.','मैं राजेश के काम को समझने में आपकी मदद कर रहा हूँ। मैं विप्रो की तुलना और इन्फोसिस का मूल्यांकन समझा सकता हूँ या सही सीवी दिखा सकता हूँ।','Main Rajesh ka kaam samajhne mein aapki help kar raha hoon. Wipro comparison, Infosys valuation ya role ke hisaab se CV dikha sakta hoon.'),
+   help:tr('I can explain Rajesh’s projects, check his education or find a role-specific CV. Try asking “What did he find in the Wipro study?”','मैं राजेश की पढ़ाई, प्रोजेक्ट और सीवी के बारे में बता सकता हूँ। पूछिए “विप्रो की तुलना से क्या पता चला?”','Main Rajesh ki padhai, projects aur CV ke baare mein bata sakta hoon. Poochhiye “Wipro study mein kya mila?”'),
+   method:tr('I match your question to public portfolio information and link to the relevant section. I don’t search the web.','मैं आपके सवाल से जुड़ी जानकारी सार्वजनिक पोर्टफोलियो में ढूँढता हूँ और उसका लिंक देता हूँ।','Main public portfolio mein aapke sawaal se judi information aur uska link dikhata hoon.'),
+   thanks:tr('You’re welcome!','आपका स्वागत है!','Aapka swagat hai!')
+  };
+  return result([msg((identity&&kind!=='identity'?intro+' ':'')+responses[kind],kind==='thanks'?[]:['about','desk','cv'])]);
+ }
+ const focus=/\b(?:wipro|infosys|tcs|dcf|fp&a|excel|bba|mba|acca|cv|resume|skills?|books?|marks|interviews?|internship|salary|join|location|projects?|experience|education|hiring|hire|returns|stock|investment|investments|price|data|privacy|weather|capital of|crypto|trading|buy|sell|who (?:built|made|designed|created))\b|सीवी|पढ़ाई|विप्रो|नौकरी/;
+ if(/^(?:(?:what|how) (?:is|are|do|can) (?:this|the|your|you) |(?:can |could |would )?you )?(?:help me )?(?:explain|describe|show|summari[sz]e|guide me through|tell me about|walk me through) (?:this |the |your |his )?(?:portfolio|website|site)(?: to me)?$/.test(rest)||!focus.test(rest)&&(/(?:\b(?:portfolio|website|site|page|finance 360)\b|पोर्टफोलियो|वेबसाइट)/.test(rest)&&/^(?:this |his |the |your )?(?:portfolio|website|site|page)$|explain|describe|behind|about|understand|summary|summari[sz]e|introduc|talk|walk|tell|overview|tour|guide|explore|what|purpose|show|start|samjh|samajh|bata|kis (?:baare|bare)|kya|कैसे|क्या|बारे|बताइ|समझा/.test(rest)||/^(?:give me a quick tour|quick tour|whats this all about|can you explain to me what exactly i am looking at here|what is this|what am i looking at|what (?:all )?can i (?:find|see|do) here|(?:i am a recruiter |im a recruiter )?where (?:do|should) i start|(?:yes|sure|yes please)(?: please)? show me around)$/.test(rest))){
+  topic='about';last=['about'];
+  const rows=[background(true)];
+  if(identity||kind==='activity')rows.unshift(msg(intro));
+  return result(rows);
+ }
+ if(/^(?:rajesh kya karta hai|राजेश क्या करते हैं|what does rajesh do|what does he do)$/.test(rest))return result([background(true)]);
+ if(/^(?:yes|yes please|sure|please do|haan|ji haan|हाँ)$/.test(rest)&&topic==='tour') {topic='about';return result([background(true)])}
+ if(/^(?:tell me more(?: about (?:it|this|that|him))?|more details|go on|continue|explain further|और बताइए|aur batao|thoda aur batao)$/.test(rest)){
+  const detail={wipro:'finding',dcf:'limits',fpa:'forecast',excel:'returns',fx:'hedge',education:'bba',mba:'education',bba:'results',about:'projects',projects:'peers'};
+  if(Object.hasOwn(detail,topic))return result([record(detail[topic])]);
+  topic='about';return result([background(true)]);
+ }
+ if(/^(?:what is an? |explain )?investment portfolio$/.test(rest))return result([msg(tr('I cover Rajesh’s professional portfolio. I can show you his finance projects and models.','मैं राजेश के काम और फाइनेंस प्रोजेक्ट के बारे में बता सकता हूँ।','Main Rajesh ke professional portfolio aur finance projects ke baare mein bata sakta hoon.'),['desk'])]);
+ if(kind==='activity'&&/^(?:with|to) (?:my |our )?data$/.test(rest))return result([msg(tr('I use your text to find portfolio answers in this browser. Closing the guide clears the visible chat.','आपका सवाल इसी ब्राउज़र में पढ़ा जाता है। गाइड बंद करने पर चैट साफ़ होती है।','Sawaal isi browser mein process hota hai. Guide band karne par chat clear hoti hai.'))]);
+ // Keep punctuation and amounts intact for financial, CV and document queries.
+ const trimmed=original.replace(/^(?:ok(?:ay)?|thanks|thank you)[,!. ]+(?:but )?(?=\S)/,'');
+ const route=kind&&rest&&/^[\p{L} &]+$/u.test(rest)&&!/\d/.test(original)&&!/\b(?:what about|how about)\b/.test(rest)&&!/\b(?:hi|hello|hey|are|who|you|thanks|please)\b$/.test(rest)&&focus.test(rest)?rest:trimmed;
+ return {query:route,identity};
+}
+
+
 function render(q,key){
- const query=clean(q);
+ const {query,rows:social,identity}=conversation(q,key);
  const study=!restricted.test(query)&&/interview|इंटरव्यू/.test(query)&&/(?:question|q|प्रश्न)\s*#?\d|question[s]? (?:on|about)|\bwacc\b|on dcf|on npv/.test(query);
- const direct=portfolioIntent(query,key)||visitor(query,key)||hiring(query,key);
+ const direct=social||portfolioIntent(query,key)||visitor(query,key)||hiring(query,key);
  const id=key||direct?'':study?'study':routeDoc(query);
  if(id){$('section').hidden=$('aside').hidden=true;return readDocument(id,query)}
  activeDoc='';
- const rows=direct||recruiter(query,key)||contextual(query,key)||reply(q,key);
+ const rows=direct||recruiter(query,key)||contextual(query,key)||reply(query,key);
+ if(identity&&!social&&rows.some(r=>r.refs?.length))rows.unshift(msg(tr('I’m RG Intelligence, Rajesh’s portfolio guide.','मैं राजेश का पोर्टफोलियो गाइड RG Intelligence हूँ।','Main Rajesh ka portfolio guide RG Intelligence hoon.')));
  $('section').hidden=$('aside').hidden=true;
  const box=document.createElement('article');
  box.lang=['en','hi','hi-Latn'][language];
