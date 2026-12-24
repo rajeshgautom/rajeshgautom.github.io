@@ -682,7 +682,7 @@ main .button-primary,.footer-bottom{background:#10283b;color:white}
 #learn .prep25 a:first-child{display:none}
 #learn a,.hero-feature,#desk article,.bar27 a{transition:transform .22s,border-color .22s,background .22s}
 @media(hover:hover){#learn a:hover,.hero-feature:hover,#desk article:hover{transform:translateY(-3px);border-color:var(--sand)}}
-@media(max-width:850px){
+@media(max-width:65rem){
 .intro27{display:grid;gap:26px}.menu27{padding:0 16px}.menu27 a{padding:14px 0}
 #learn .prep25 .wrap{grid-template-columns:repeat(2,1fr)}#learn .prep25 a:last-child{grid-column:1/-1}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -778,6 +778,11 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 #contact .footer-links{column-gap:1.2rem;row-gap:0;border-color:var(--rule360)}
 #contact .footer-bottom{color:var(--soft360);border-top:1px solid var(--rule360)}
 #contact a:hover{color:var(--sand)}
+</style><style>
+@media(min-width:851px) and (max-width:65rem){.dock{padding-inline:9vw}}
+@media(max-width:490px){.site-header .header-row{gap:6px}#jumpbtn{min-width:44px}.site-header .brand{gap:4px}}
+#jump nav a{min-height:44px;display:flex;align-items:center;padding:6px 8px}
+#jump nav a:focus-visible{outline:2px solid #125961}
 </style></head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -785,7 +790,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   <div class="wrap header-row">
     <a aria-label="Finance 360° home" class="brand" href="#top"><img fetchpriority="high" class="brand-mark name-portrait" src="./rajesh-gautom-headshot.webp" alt="" width="40" height="40"><span>Finance 360°</span></a>
     <nav class="desktop-nav" aria-label="Main navigation"><a href="#desk">Research</a><a href="#samples-title">Models</a><a href="#learn">Learning Hub</a><a href="#about">Profile</a><a href="#contact">Contact</a></nav>
-    <div id="rg-slot"></div><button id="jumpbtn" type="button" aria-haspopup="dialog">Search <span>⌕</span></button><button class="mode360" id="mode360" type="button" aria-label="Light theme" aria-pressed="false" title="Switch theme">☼</button><details class="mobile-nav">
+    <div id="rg-slot"></div><button id="jumpbtn" aria-label="Search" type="button" aria-haspopup="dialog">Search <span>⌕</span></button><button class="mode360" id="mode360" type="button" aria-label="Light theme" aria-pressed="false" title="Switch theme">☼</button><details class="mobile-nav">
       <summary aria-label="Navigation menu"><span></span><span></span><span></span></summary>
       <nav aria-label="Mobile navigation"><a href="#about">Education &amp; skills</a><a href="#samples-title">Financial models</a><a href="#journal">Research journal</a><a href="#certifications">Certifications</a><a href="#bba-results">Academic results</a><a href="cv.html">View full CV</a></nav>
     </details>
@@ -837,7 +842,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 <article><small>Paints &amp; coatings · In progress</small><h3>Asian Paints</h3><b>Distribution &amp; competitive advantage</b><p>Can a wider dealer network help protect margins? I’m looking for evidence in the annual report before drawing a conclusion.</p><a href="#journal">See research questions →</a></article>
 </div>
 <div class="line360 strip360"><p><strong>FP&amp;A practice case</strong> · Explaining a ₹7 lakh operating profit shortfall</p><a href="#fpa-sample">View FP&amp;A case →</a></div>
-<p class="caption360">Portfolio reviewed 23 December 2026 · See each model for its assumptions.</p>
+<p class="caption360">Portfolio reviewed 24 December 2026 · See each model for its assumptions.</p>
 <section id="journal"><p class="over360">Research journal</p><h2>Questions behind the numbers</h2>
 <details><summary>Asian Paints · Testing a distribution advantage</summary><p><strong>Working hypothesis.</strong> If dealers can replenish stock faster, they may need less inventory and have fewer missed sales. I’ll compare dealer reach, inventory days and margins with peers. Rising discounts or slower collections could weaken the case.</p><p><strong>Next step.</strong> Check how the annual report defines an active dealer and whether the definition changed across years.</p></details>
 <details><summary>Wipro · Research method and interpretation</summary><p>My final-year BBA project compared consolidated results from FY2017 to FY2026. I calculated sales growth over nine annual intervals, then reviewed margins and collection periods. Faster collections can free up cash. To test that interpretation, I would compare cash from operations with earnings over several years.</p><a href="#wipro-project">Review sources and limitations →</a></details>
@@ -1401,12 +1406,64 @@ function rgLibrary(){return Promise.all([rgData(),rgLoad('explorer-data.js?v=4')
  }
  roles.forEach(b=>b.onclick=()=>choose(b));choose(roles[0]);
  const box=document.getElementById('jump'),search=document.getElementById('findsection'),links=[...box.querySelectorAll('a')];
- const clean=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
- function filter(){
- const q=clean(search.value);
- for(const a of links)a.hidden=!clean(a.textContent+' '+a.hash).includes(q);
- box.querySelector('p').hidden=links.some(a=>!a.hidden);
- }
+const normalize=s=>s.normalize('NFKC').toLowerCase()
+.replace(/fp\s*(?:&|and|n)?\s*a\b/g,'fpa')
+.replace(/\b(?:resum[eé]|curriculum vitae|résumé|cvs)\b/g,'cv')
+.replace(/\b(?:m\.b\.a|m b a)\b/g,'mba').replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();
+const aliases={
+ '#about':'mba international finance bba gla university vgu education एमबीए एम बी ए पढ़ाई शिक्षा कौशल योग्यता',
+ '#acca-exemptions':'acca exemptions eligibility एसीसीए छूट',
+ '#bba-results':'semester bba marks grades बीबीए रिजल्ट अंक',
+ '#wipro-project':'wipro peer analysis financial statements विप्रो तुलना',
+ '#request-project':'wipro workbook report access विप्रो रिपोर्ट',
+ '#dcf-sample':'infosys dcf discounted cash flow model इन्फोसिस डीसीएफ मूल्यांकन',
+ '#fpa-sample':'fpa budget variance forecast model बजट पूर्वानुमान एफपीए',
+ '#excel-model':'npv irr capital budgeting investment appraisal एक्सेल',
+ '#fx-case-study':'fx usd inr forward corporate finance currency मुद्रा हेजिंग',
+ '#certifications':'certificate credentials सर्टिफिकेट प्रमाणपत्र',
+ '#journal':'asian paints distribution moat एशियन पेंट्स',
+ '#roles':'role specific cv नौकरी',
+ '#contact':'email linkedin hire contact interview invite संपर्क ईमेल',
+ '#learn':'study सीखें लर्निंग',
+ '#reading-list':'library books किताब पुस्तक किताबें',
+ '#research-watchlist':'watchlist sectors companies कंपनी कंपनियां',
+ '#desk':'projects research प्रोजेक्ट रिसर्च',
+ '#notes':'notes नोट्स',
+ 'interviews.html?v=27':'interview questions booklet prep साक्षात्कार इंटरव्यू'
+};
+const nav=box.querySelector('nav');
+function option(text,url,terms,role){
+ const a=document.createElement('a');a.href=url;a.textContent=text+' ↗';a.dataset.terms=terms;
+ if(role)a.addEventListener('click',()=>choose(document.querySelector('[aria-controls="view-'+role+'"]')));
+ nav.append(a);links.push(a)
+}
+option('MBA & ACCA exemptions','#acca-exemptions','acca exemptions eligibility एसीसीए');
+option('View CV','cv.html','cv resume सीवी रिज्यूमे बायोडाटा');
+option('Download master CV','./Rajesh-Gautom-Master-CV.pdf','master cv download सीवी डाउनलोड');
+links.at(-1).download='';
+for(const [role,words] of Object.entries({equity:'er इक्विटी रिसर्च',valuation:'dcf वैल्यूएशन',fpa:'budget एफपीए',modelling:'modeling मॉडलिंग',corporate:'corporate finance कॉर्पोरेट फाइनेंस'})){
+ const name=document.querySelector('[aria-controls="view-'+role+'"]').textContent;
+ option(name+' CV','#roles',name+' cv '+words+' सीवी',role)
+}
+const original=links.slice();
+function filter(){
+ const raw=search.value.trim(),q=normalize(raw);
+ const tokens=q.split(' ').filter(t=>!['show','the','me','please','his','rajesh','ka','ki','ke','dikhao','दिखाओ','का','की'].includes(t));
+ let visible=0;
+ const sorted=original.map((a,i)=>{
+ const url=a.getAttribute('href'),label=normalize(a.textContent);
+ const tags=normalize(a.dataset.terms||aliases[url]||'');
+ const list=(label+' '+tags).split(' ');
+ const hit=!!tokens.length&&tokens.every(t=>list.some(w=>w.startsWith(t)));
+ a.hidden=raw?(!q||!hit):!!a.dataset.terms;
+ if(!a.hidden)visible++;
+ return {a,rank:!raw?i:((q==='cv'&&url==='cv.html')||(q==='mba'&&url==='#about'))?-1:label===q?0:label.startsWith(q+' ')?1:tags.startsWith(q+' ')?2:3}
+ });
+ sorted.sort((a,b)=>a.rank-b.rank).forEach(x=>nav.append(x.a));
+ box.querySelector('p').hidden=visible>0;
+ return visible;
+}
+
  const hub=document.querySelector('#learn');
 const learnParts=['reading-list','research-watchlist','notes'].map(id=>document.getElementById(id));
 hub.after(...learnParts);
@@ -1426,6 +1483,22 @@ function route(){
  else if(h)document.getElementById(h)?.scrollIntoView();
 }
 window.addEventListener('hashchange',route);route();
+const shortcuts=[...document.querySelectorAll('.dock a,.desktop-nav a')];
+const tracked=[...document.querySelectorAll('.mast360,#roles,#desk,.foldRG,#about,#contact')];
+let pendingScroll=false;
+function highlight(){
+ pendingScroll=false;
+ const bottom=scrollY+innerHeight>=document.documentElement.scrollHeight-3;
+ const item=tracked.filter(n=>!n.hidden&&n.getBoundingClientRect().top<=Math.min(innerHeight*.32,200)).at(-1);
+ let name=bottom?'contact':!hub.hidden?'learn':item?.id||'top';
+ if(item?.classList.contains('foldRG')&&!bottom&&hub.hidden)name=item.querySelector('#samples-title,#excel-model')?'samples-title':item.querySelector('#wipro-project')?'desk':'about';
+ for(const a of shortcuts){
+ const dest=a.closest('.dock')?(name==='samples-title'?'desk':name==='about'?null:name):name;
+ if(dest&&a.hash==='#'+dest)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+ }
+}
+window.addEventListener('scroll',()=>{if(!pendingScroll){pendingScroll=true;requestAnimationFrame(highlight)}},{passive:true});
+
 document.addEventListener('click',event=>{
  const a=event.composedPath().find(el=>el.tagName==='A');
  if(a&&a.hash&&a.hash===location.hash&&a.pathname===location.pathname)requestAnimationFrame(route);
@@ -1434,25 +1507,25 @@ document.querySelectorAll('a[href="#learn"],a[href="#recruiter"]').forEach(a=>a.
 function resume27(){try{let [r,n]=JSON.parse(localStorage.getItem('rg27last')||'[]');if(['equity','valuation','fpa','modelling','corporate'].includes(r)&&Number.isInteger(n)&&n>0&&n<=500){const a=document.querySelector('#resume27');a.href='interviews.html?v=27&n='+n+'#'+r;a.textContent='Resume '+r.toUpperCase()+' · Q'+n+' →'}}catch{}}
 resume27();window.addEventListener('pageshow',resume27);
 function extended(){
- box.querySelectorAll('.result27').forEach(a=>a.remove());filter();
- const q=search.value.trim().toLowerCase();if(!q)return;
+ box.querySelectorAll('.result27').forEach(a=>a.remove());const hits=filter();
+ const q=search.value.trim().toLowerCase();if(!q||!normalize(q))return;
  const add=(label,url,action)=>{let a=document.createElement('a');a.className='result27';a.textContent=label;a.href=url;box.querySelector('nav').append(a);box.querySelector('p').hidden=true;if(action)a.onclick=()=>rgLibrary().then(()=>requestAnimationFrame(()=>{if(location.hash===url)action()})).catch(()=>document.getElementById('learnWarning').hidden=false)};
  function fill(input,v){if(input){input.value=v;input.dispatchEvent(new Event('input'));input.scrollIntoView({block:'center'})}}
- for(const b of (window.financeGuides||[]).filter(b=>(b.t+' '+b.au+' '+b.co+' '+b.rows.map(r=>r[0]).join(' ')).toLowerCase().includes(q)).slice(0,4))
+ if(!hits||/book|guide|lesson/.test(q))for(const b of (window.financeGuides||[]).filter(b=>(b.t+' '+b.au+' '+b.co+' '+b.rows.map(r=>r[0]).join(' ')).toLowerCase().includes(q)).slice(0,4))
  add('Book · '+b.t,'#reading-list',()=>{const root=document.querySelector('#bookshelf').shadowRoot;root?.querySelector('.tabs button')?.click();fill(root?.querySelector('#search'),b.t)});
- for(const [symbol,name] of (window.marketDirectory||[]).filter(([s,n])=>(s+' '+n).toLowerCase().includes(q)).slice(0,4))
+ if(!hits||/wipro|infosys|asian paint/.test(q))for(const [symbol,name] of (window.marketDirectory||[]).filter(([s,n])=>normalize(s+' '+n).split(' ').some(word=>word.startsWith(normalize(q)))||normalize(n).startsWith(normalize(q))).slice(0,4))
  add('Company · '+name,'#research-watchlist',()=>{document.querySelector('[data-view="directory"]').click();document.querySelector('#dir-reset').click();fill(document.querySelector('#dir-search'),symbol)});
- add('Search interview questions →','interviews.html?v=27&q='+encodeURIComponent(q));
+ if(/interview|questions?|practice|साक्षात्कार|इंटरव्यू/.test(q))add('Search interview questions →','interviews.html?v=27&q='+encodeURIComponent(q));
 }
 
  const show=()=>{rgData().then(()=>{if(box.open)extended()}).catch(()=>{});search.value='';extended();box.showModal();search.focus()};
  document.getElementById('jumpbtn').onclick=show;
  search.oninput=extended;
- search.onkeydown=null;
- search.onkeydown=e=>{if(e.key==='Enter') box.querySelector('a:not([hidden])')?.click()};
+ 
+ search.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing) box.querySelector('a:not([hidden])')?.click()};
  box.onclick=e=>{if(e.target.closest('a'))box.close()};
  document.addEventListener('keydown',e=>{
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!e.target.closest('input,textarea,[contenteditable=true]')&&!document.querySelector('dialog[open]')){e.preventDefault();show()}
  });
 })();
-</script><script defer src="rg-guide.js?v=11"></script></body></html>
+</script><script defer src="rg-guide.js?v=12"></script></body></html>

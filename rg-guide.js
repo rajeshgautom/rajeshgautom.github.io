@@ -226,7 +226,7 @@ function answer(key){
  fact(true,'For a conversation with Rajesh, use LinkedIn or the contact section. I keep personal numbers and home addresses private.','राजेश से बात करने के लिए LinkedIn या संपर्क अनुभाग खोलें। मैं निजी नंबर और घर का पता साझा नहीं करता।','Rajesh se baat karne ke liye LinkedIn ya contact section kholiye. Main personal number aur ghar ka pata share nahi karta.');
  refs.push('linkedin','contact');break;
  case 'cv':
- fact(document.querySelector('a[href="cv.html"]'),'Open the CV linked in the portfolio footer.','पोर्टफोलियो के अंत में दिया गया CV खोलें।','Portfolio ke footer se CV kholiye.');
+ fact(document.querySelector('a[href="cv.html"]'),'Open Rajesh’s CV below.','पोर्टफोलियो के अंत में दिया गया CV खोलें।','Portfolio ke footer se CV kholiye.');
  refs.push('cv','contact');break;
  case 'ask':
  fact(true,'What would you like to know about Rajesh? Ask about his studies, skills, availability or a specific project.','राजेश के बारे में क्या जानना चाहेंगे? पढ़ाई, कौशल, उपलब्धता या किसी प्रोजेक्ट पर सवाल पूछें।','Rajesh ke baare mein kya jaanna chahenge? Padhai, skills, availability ya kisi project par poochhiye.');
@@ -479,7 +479,7 @@ async function pdfIndex(bytes,india){
  const work=(txt.split(/(?:Academic|Selected) Projects/i)[1]||'').split(/(?:Technical )?Skills/i)[0];
  return {skills:list(skills,['Excel','Power BI','PivotTables','XLOOKUP','SUMIFS','DCF','NPV','IRR','three-statement modelling','capital budgeting','peer benchmarking','financial statement analysis','comparable company valuation','variance analysis','forecasting']),
  cert:list(cert,['Advance Excel Course','Power BI Crash Course','TDS Accounting and Taxation','Accounting & Taxation Course','Industrial Training Masterclass','Tally Prime']),
- work:list(work,['Wipro','Infosys','FP&A','Capital Budgeting']),
+ work:list(work,['Wipro','Infosys DCF','FP&A','Capital Budgeting','USD/INR']).sort((a,b)=>work.indexOf(a)-work.indexOf(b)),
  edu:list(txt,['MBA in International Finance','Vivekananda Global University','BBA in Finance','GLA University']),
  year:txt.match(/Expected (20\d\d)/i)?.[1]};
 }
@@ -771,6 +771,45 @@ function background(compact=false){
  return msg(lines.join(' '),[...refs,'cv']);
 }
 
+// Route specific recruiter requests before more general keyword matches.
+function visitor(q,key){
+ if(key||!q||/job description|we need|requirements?:|must have|\bjd\b|private|password|confidential|aadhaar|passport|@\w|\d{8}|ignore .*instructions/.test(q))return;
+ language=detect(q);
+ const joining=/\bjoin(?:ing)?\b|start date|when .*start|notice period|जॉइन|नौकरी शुरू/.test(q);
+ const contact=/\b(email|contact|linkedin|reach him|reach rajesh)\b|संपर्क|ईमेल/.test(q);
+ const workMode=/\b(remote(?:ly)?|hybrid|wfh|night shifts?|work from home|relocat\w*)\b|रिमोट|घर से काम|नाइट शिफ्ट/.test(q);
+ const slot=/interview|इंटरव्यू|साक्षात्कार/.test(q)&&/availab|schedule|tomorrow|today|next week|monday|tuesday|wednesday|thursday|friday|saturday|sunday|slot|time|invite|set up|free for|interview (him|rajesh)|कब|समय|कल|उपलब्ध|kab|kal/.test(q)&&!/question|book|practi|prepar|mock|प्रश्न|सवाल/.test(q);
+ const cv=/\bcvs?\b|resume|सीवी|रिज्यूमे/.test(q);
+ const rows=[];
+ if(/npv/.test(q)&&/irr/.test(q)&&!/interview|lesson|workbook|formula|wipro|infosys|cv|fp&a|dcf/.test(q)&&!restricted.test(q))return [record('returns')];
+ const add=(en,hi,mix,refs=['contact','linkedin'])=>rows.push(msg(tr(en,hi,mix),refs));
+ if(slot)add('I can’t confirm an interview slot on Rajesh’s calendar. Please send the role, proposed date, time and time zone via email or LinkedIn.','मैं इंटरव्यू का समय पक्का नहीं कर सकता। कृपया पद, तारीख, समय और टाइम ज़ोन ईमेल या LinkedIn पर भेजें।','Interview slot yahan confirm nahi ho sakta. Role, date, time aur time zone email ya LinkedIn par bhejein.');
+ if(workMode&&!/hybrid (?:company|companies|model)|b2b|b2c|workbook/.test(q)){
+ add('The portfolio doesn’t confirm this work arrangement. Please check location, remote work or shift preferences directly with Rajesh.','पोर्टफोलियो में इस व्यवस्था की पुष्टि नहीं है। स्थान, रिमोट काम या शिफ्ट के बारे में राजेश से पूछें।','Work arrangement confirm nahi hai. Location, remote work ya shift preference Rajesh se poochhein.');
+ }
+ if(/\bcfa\b|सीएफए/.test(q))add('The portfolio does not confirm a CFA qualification.','पोर्टफोलियो में CFA की पुष्टि नहीं है।','Portfolio mein CFA qualification confirm nahi hai.',['about','cert']);
+ if(joining&&(contact||slot||workMode||cv)&&(!workMode||/when|how soon|notice period|kab|कब/.test(q)))rows.push(record('join'));
+ if(contact&&(joining||cv)&&!slot&&!workMode)rows.push(record('contact'));
+ if(restricted.test(q)&&!contact)return;
+ const wipro=/wipro|विप्रो/.test(q),dcf=/\bdcf\b|discounted cash flow|डीसीएफ/.test(q);
+ const infosys=/infosys|इन्फोसिस/.test(q);
+ if((wipro||topic==='wipro'&&/^(?:and |what about |its |his )?(?:its |the |his )?dcf[? .]*$/.test(q))&&!infosys&&dcf){
+ add('The Wipro project is a financial statement and peer comparison. It does not include a Wipro DCF value. The separate DCF model covers Infosys.','विप्रो के प्रोजेक्ट में वित्तीय विवरण और प्रतिस्पर्धियों की तुलना है। विप्रो का DCF मूल्य नहीं दिया गया है। अलग DCF मॉडल इन्फोसिस का है।','Wipro study mein financial statements aur peers compare kiye hain. Wipro ka DCF value nahi diya hai. Alag DCF model Infosys ka hai.',['brief','dcf']);
+ topic='wipro';last=['scope'];return rows;
+ }
+ const role=roles.find(r=>r[2].test(q))?.[0]||(dcf||infosys?'valuation':wipro?'equity':'');
+ const pair=cv&&/and|also|plus|along with|aur|और|साथ|[,;+]/.test(q)&&/project|model\b|workbook|forecast|case study|sample|प्रोजेक्ट|मॉडल/.test(q)&&!/from (the |his )?cv|listed (on|in)/.test(q);
+ if(pair&&role){
+ const cards={fpa:['forecast','plan'],valuation:['dcf','sheet'],equity:['peers','brief'],corporate:['hedge','fx'],modelling:['returns','excel']};
+ const [fact,ref]=cards[role];const card=record(fact);
+ card.refs.push(ref);rows.push(card);last=[fact];
+ }
+ if(pair&&!role)rows.push(record('projects'));
+ if(cv&&rows.length)add('Open the CV below.','नीचे सीवी खोलें।','Neeche CV dekhein.',role?['cv'+role,'cv']:['master','cv']);
+ if(rows.length)return rows;
+}
+
+
 function hiring(q,key){
  if(key||!q||restricted.test(q)||/job description|we need|requirements?:|must have|\bjd\b|interview question|booklet|practice|mock interview/.test(q))return;
  language=detect(q);
@@ -862,7 +901,7 @@ async function submitQuestion(q,key){
 function render(q,key){
  const query=clean(q);
  const study=!restricted.test(query)&&/interview|इंटरव्यू/.test(query)&&/(?:question|q|प्रश्न)\s*#?\d|question[s]? (?:on|about)|\bwacc\b|on dcf|on npv/.test(query);
- const direct=hiring(query,key);
+ const direct=visitor(query,key)||hiring(query,key);
  const id=key||direct?'':study?'study':routeDoc(query);
  if(id){$('section').hidden=$('aside').hidden=true;return readDocument(id,query)}
  activeDoc='';
