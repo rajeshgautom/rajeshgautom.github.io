@@ -494,12 +494,12 @@ async function pdfIndex(bytes,india){
  }
  if(india){requireData(pages.length>0);return pages}
  const txt=chunks.join(' ').replace(/FP\s*&\s*A/g,'FP&A').replace(/\s+/g,' ');
- requireData(/RAJESH GAUTOM/i.test(txt)&&/Education/.test(txt));
+ requireData(/RAJESH GAUTOM/i.test(txt)&&/Education/i.test(txt));
  // Keep only recognised professional terms. Never copy raw resume lines into a response.
  const list=(part,terms)=>terms.filter(term=>part.toLowerCase().includes(term.toLowerCase()));
- const skills=txt.split(/(?:Technical )?Skills/i).at(-1).split(/Selected Certif/i)[0];
+ const skills=txt.split(/Core Competencies|(?:Technical )?Skills/i).at(-1).split(/Key Projects|Selected Certif/i)[0];
  const cert=txt.split(/Selected Certifications/i)[1]||'';
- const work=(txt.split(/(?:Academic|Selected) Projects/i)[1]||'').split(/(?:Technical )?Skills/i)[0];
+ const work=(txt.split(/(?:Academic|Selected|Key) Projects/i)[1]||'').split(/(?:Technical )?Skills|Education/i)[0];
  return {skills:list(skills,['Excel','Power BI','PivotTables','XLOOKUP','SUMIFS','DCF','NPV','IRR','three-statement modelling','capital budgeting','peer benchmarking','financial statement analysis','comparable company valuation','variance analysis','forecasting']),
  cert:list(cert,['Advance Excel Course','Power BI Crash Course','TDS Accounting and Taxation','Accounting & Taxation Course','Industrial Training Masterclass','Tally Prime']),
  work:list(work,['Wipro','Infosys DCF','FP&A','Capital Budgeting','USD/INR']).sort((a,b)=>work.indexOf(a)-work.indexOf(b)),
