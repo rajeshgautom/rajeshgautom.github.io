@@ -129,7 +129,7 @@ let language = 0;
 const tr = (...variants) => variants[language];
 const read = selector => (document.querySelector(selector)?.textContent || '').replace(/\s+/g,' ').trim();
 const links = {
- request:['#request-project','Request files','फ़ाइल माँगें'],brief:['./wipro-brief.html','Research brief','शोध सार'],
+ request:['#request-project','File access','फ़ाइल एक्सेस'],brief:['./wipro-brief.html','Research brief','शोध सार'],
  results:['#bba-results','Semester results','परीक्षा परिणाम'],books:['#reading-list','Finance books','किताबें'],
  directory:['#research-watchlist','Company explorer','कंपनी सूची'],notes:['#notes','Finance notes','नोट्स'],
  interview:['interviews.html?v=27','Interview Q&A','इंटरव्यू अभ्यास'],
@@ -189,7 +189,7 @@ function answer(key){
  case 'method':return entry(W.includes('40 company-year')&&W.includes('Python statistical tests'),'wipro','The Wipro study used 40 company-year observations, spreadsheet ratios, DuPont analysis and Python statistical tests. It does not establish independent Python proficiency.','विप्रो अध्ययन में 40 कंपनी-वर्ष के आँकड़े, अनुपात, DuPont और Python परीक्षण शामिल थे। इससे स्वतंत्र Python दक्षता की पुष्टि नहीं होती।','Wipro study mein 40 company-year observations, ratios, DuPont aur Python tests the. Independent Python proficiency confirm nahi hai.');
  case 'finding':return entry(W.includes('lowest sales CAGR, operating margin and asset turnover')&&W.includes('collected receivables faster'),'wipro brief','Wipro ranked last on sales growth, operating margin and asset turnover, but collected receivables fastest.','विप्रो की बिक्री वृद्धि, ऑपरेटिंग मार्जिन और एसेट टर्नओवर सबसे कम थे। ग्राहकों से वसूली सबसे तेज़ थी।','Wipro ki sales growth, operating margin aur asset turnover sabse kam the. Receivables collection sabse tez tha.');
  case 'scope':return entry(W.includes('leaves share prices and valuation outside its scope'),'wipro','This study compares financial performance only. It provides no stock valuation or buy/sell call.','इस अध्ययन में वित्तीय प्रदर्शन की तुलना है। इसमें शेयर का मूल्यांकन या खरीद-बिक्री की सलाह नहीं है।','Yeh financial performance ki study hai. Ismein share valuation ya buy/sell call nahi hai.');
- case 'access':return entry(W.includes('Google sign-in is required'),'brief request','Read the public brief now. The full report and workbook require a Google sign-in and Rajesh’s approval.','सारांश अभी पढ़ें। पूरी रिपोर्ट और वर्कबुक के लिए Google साइन-इन और राजेश की स्वीकृति चाहिए।','Brief abhi padh sakte hain. Full report aur workbook ke liye Google sign-in aur Rajesh ki approval chahiye.');
+ case 'access':return entry(true,'brief request','The research brief is public. Only Rajesh can download the 104-page report and Excel workbook through his Google account.','सारांश सार्वजनिक है। केवल राजेश अपने Google खाते से 104 पेज की रिपोर्ट और Excel वर्कबुक डाउनलोड कर सकते हैं।','Brief public hai. Sirf Rajesh apne Google account se 104-page report aur Excel workbook download kar sakte hain.');
  case 'base':return entry(base,'dcf sheet','Infosys base case uses a discount rate of '+rate+' and '+terminal+' perpetual growth. Modelled present value is '+pv+'.','इन्फोसिस के मूल अनुमान में डिस्काउंट दर '+rate+', स्थायी वृद्धि '+terminal+' और वर्तमान मूल्य '+pv+' है।','Infosys base case mein discount rate '+rate+', terminal growth '+terminal+' aur present value '+pv+' hai.');
  case 'growth':return entry(growth,'dcf','The Infosys DCF assumes '+growth+' annual cash-flow growth for five years.','इन्फोसिस DCF में पाँच साल तक '+growth+' वार्षिक कैश फ्लो वृद्धि मानी गई है।','Infosys DCF mein 5 saal ke liye '+growth+' annual cash flow growth maani hai.');
  case 'limits':return entry(model.includes('does not adjust for net debt'),'dcf','This educational model omits net debt and non-operating asset adjustments. It gives no per-share target.','इस मॉडल में शुद्ध ऋण और गैर-परिचालन संपत्ति का समायोजन नहीं है। प्रति शेयर लक्ष्य नहीं दिया गया है।','Is model mein net debt aur non-operating assets adjust nahi kiye. Per-share target nahi diya gaya.');
@@ -791,7 +791,7 @@ function background(compact=false){
  refs.push('brief');
  }
  if(info&&sample){
- lines.push(tr('His portfolio also includes an Infosys DCF valuation and an FP&A budgeting exercise.','उनके पोर्टफोलियो में इन्फोसिस का DCF मूल्यांकन और FP&A बजट अभ्यास भी हैं।','Unke portfolio mein Infosys ka DCF valuation aur FP&A budgeting exercise bhi hain.'));
+ lines.push(tr('Rajesh is studying valuation and FP&A concepts.','राजेश वैल्यूएशन और FP&A की पढ़ाई कर रहे हैं।','Rajesh valuation aur FP&A ke concepts padh rahe hain.'));
  refs.push('desk');
  }
  if(!compact&&about.includes('available immediately for entry-level roles'))lines.push(...answer('roles').lines);
@@ -1246,6 +1246,13 @@ function adapt(q,key){
 
 
 function render(q,key){
+ if(!restricted.test(q) && !key && !/job description|interview|definition|meaning|formula|matlab/i.test(q)){
+  language=guideLanguage(q);
+  if(/wipro|workbook|report|विप्रो|रिपोर्ट/i.test(q)&&/access|download|request|डाउनलोड/i.test(q)) return present([record('access')]);
+  if(/practical|hands.on|real.world experience|work experience|internship|व्यावहारिक|इंटर्नशिप|प्रैक्टिकल|anubhav|अनुभव|practically|practicle/i.test(q)&&!/looking for|seeking|open to/i.test(q)){
+   return present([msg(tr('Rajesh has completed one academic project and no internship. He compared Wipro with TCS, Infosys and HCL Technologies for his BBA. DCF valuation, financial modelling, budgeting and forecasting are study topics.','राजेश ने BBA में एक प्रोजेक्ट किया है और कोई इंटर्नशिप नहीं की है। उन्होंने Wipro की तुलना TCS, Infosys और HCL Technologies से की। DCF, वित्तीय मॉडलिंग, बजट और पूर्वानुमान उनकी पढ़ाई के विषय हैं।','Rajesh ne sirf ek BBA project kiya hai aur koi internship nahi ki hai. Wipro ko TCS, Infosys aur HCL Technologies se compare kiya. DCF, financial modelling, budgeting aur forecasting abhi learning topics hain.'),['brief','about'])]);
+  }
+ }
  if (!key && !restricted.test(q) && !/cv|resume|interview|job description|contact|phone|salary|email|certificate/i.test(q)) {
  const prompt=q.toLowerCase();
  language=guideLanguage(prompt);
