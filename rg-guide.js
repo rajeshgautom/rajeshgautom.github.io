@@ -141,6 +141,7 @@ const links = {
  contact:['#contact','Contact','संपर्क'], cv:['cv.html','CV'], linkedin:['https://in.linkedin.com/in/rajesh-gautom','LinkedIn']
 };
 function addLink(box,key){
+ if(['sheet','plan','dcf','fpa','fx','excel','paints'].includes(key))return;
  const [url,en,hi] = links[key];
  if(url.startsWith('#') ? !document.querySelector(url) : !(key==='general'||document.querySelector('a[href="'+url+'"]'))) return;
  const a = document.createElement('a');
@@ -443,7 +444,7 @@ function reply(raw,forced){
 // Same-origin, on-demand document reader for the public portfolio's known file layouts.
 // Only fixed filenames are fetched. No query text, PDF actions or spreadsheet macros are sent or run.
 links.master=['./Rajesh-Gautom-Master-CV.pdf','Master CV · PDF'];
-links.general=['./Rajesh-Gautom-CV.pdf','General CV · PDF'];
+links.general=links.master;
 links.india=['India-100-Companies-Analysis-Workbook.pdf','Company workbook · PDF'];
 const publicDocs=new Set(['sheet','plan','india','general','master',...roles.map(r=>'cv'+r[0])]);
 let documentCache=new Map(),session=0,activeDoc='',recentProjects=[];
@@ -506,7 +507,7 @@ async function pdfIndex(bytes,india){
  const work=(txt.split(/(?:Academic|Selected|Key) Projects?/i)[1]||'').split(/(?:Technical )?Skills|Education/i)[0];
  return {skills:list(skills,['Excel','Power BI','PivotTables','XLOOKUP','SUMIFS','DCF','NPV','IRR','three-statement modelling','capital budgeting','peer benchmarking','financial statement analysis','comparable company valuation','variance analysis','forecasting']),
  cert:list(cert,['Advance Excel Course','Power BI Crash Course','TDS Accounting and Taxation','Accounting & Taxation Course','Industrial Training Masterclass','Tally Prime']),
- work:list(work,['Wipro','Infosys DCF','FP&A','Capital Budgeting','USD/INR']).sort((a,b)=>work.indexOf(a)-work.indexOf(b)),
+ work:list(work,['Wipro']).sort((a,b)=>work.indexOf(a)-work.indexOf(b)),
  edu:list(txt,['MBA in International Finance','Vivekananda Global University','BBA in Finance','GLA University']),
  year:txt.match(/Expected (20\d\d)/i)?.[1]};
 }
@@ -862,7 +863,7 @@ function visitor(q,key){
  const wipro=/wipro|विप्रो/.test(q),dcf=/\bdcf\b|discounted cash flow|डीसीएफ/.test(q);
  const infosys=/infosys|इन्फोसिस/.test(q);
  if((wipro||topic==='wipro'&&/^(?:and |what about |its |his )?(?:its |the |his )?dcf[? .]*$/.test(q))&&!infosys&&dcf){
- add('The Wipro project is a financial statement and peer comparison. It does not include a Wipro DCF value. The separate DCF model covers Infosys.','विप्रो के प्रोजेक्ट में वित्तीय विवरण और प्रतिस्पर्धियों की तुलना है। विप्रो का DCF मूल्य नहीं दिया गया है। अलग DCF मॉडल इन्फोसिस का है।','Wipro study mein financial statements aur peers compare kiye hain. Wipro ka DCF value nahi diya hai. Alag DCF model Infosys ka hai.',['brief','dcf']);
+ add('The Wipro project is a financial statement and peer comparison. It does not include a Wipro DCF value.','विप्रो के प्रोजेक्ट में वित्तीय विवरण और प्रतिस्पर्धियों की तुलना है। विप्रो का DCF मूल्य नहीं दिया गया है। अलग DCF मॉडल इन्फोसिस का है।','Wipro study mein financial statements aur peers compare kiye hain. Wipro ka DCF value nahi diya hai. Alag DCF model Infosys ka hai.',['brief','dcf']);
  topic='wipro';last=['scope'];return rows;
  }
  const role=roles.find(r=>r[2].test(q))?.[0]||(dcf||infosys?'valuation':wipro?'equity':'');
@@ -1245,6 +1246,16 @@ function adapt(q,key){
 
 
 function render(q,key){
+ if (!key && !restricted.test(q) && !/cv|resume|interview|job description|contact|phone|salary|email|certificate/i.test(q)) {
+ const prompt=q.toLowerCase();
+ language=guideLanguage(prompt);
+ if (/internship|work experience|इंटर्नशिप|did he work at|worked (at|for)/.test(prompt)&&!/looking for|open to|seeking/.test(prompt)){
+ return present([msg(tr('Rajesh has not completed an internship. His Wipro analysis was a mandatory BBA project at GLA University in October 2026.','राजेश ने इंटर्नशिप नहीं की है। Wipro का अध्ययन अक्टूबर 2026 में GLA University के BBA का अनिवार्य प्रोजेक्ट था।','Rajesh ne internship nahi ki hai. Wipro analysis October 2026 mein GLA University ka mandatory BBA project tha.'),['brief','about'])]);}
+ if(/wipro|विप्रो/.test(prompt)&&/main company|peer|target company|कंपनी|company thi|kis se|compared with/.test(prompt))return present([onlyProject()]);
+ if(/project|प्रोजेक्ट|model|workbook|case study/.test(prompt)&&/infosys|इंफोसिस|fp\s*&?\s*a\b|capital budget|hedg|forecast|dcf|डीसीएफ/.test(prompt)&&!/wipro|विप्रो/.test(prompt)){
+ return present([msg(tr('There is no separate project on that topic. Infosys appears only as a peer in the Wipro study.','इस विषय पर अलग प्रोजेक्ट नहीं है। Infosys का नाम केवल Wipro से तुलना के लिए है।','Is topic par alag project nahi hai. Infosys sirf Wipro ki peer company thi.'),['wipro','brief'])]);}
+ }
+
  const single=!restricted.test(q)&&!(/lesson|book|interview|definition|meaning|matlab|what is (?:a |an )?(?:dcf|fp&a)|cv|resume|job description|certificate|salary|contact|phone/i.test(q))&&
  (key==='wipro'||/how many projects|projects|internship|work experience|other project|academic project|प्रोजेक्ट|परियोजना|इंटर्नशिप|infosys|इंफोसिस|dcf|fp\s*&?\s*a\b|forecast|hedging|capital budgeting|asian paints|डीसीएफ/i.test(q)&&!/wipro.*(?:compared|peers|growth|sales|cagr|collection|margin|report|source|findings)/i.test(q));
  if(single){
