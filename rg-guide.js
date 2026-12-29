@@ -116,7 +116,7 @@ header .rg-symbol{flex:none;width:44px;height:39px}
 <header><svg class="rg-symbol" viewBox="0 0 54 46" aria-hidden="true" fill="none"><path d="M35 6H16C9 6 5 10 5 17v7c0 6 3 10 9 11l-2 7 11-7h14c7 0 11-4 11-11v-6" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M44 0c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10Z" fill="currentColor"/><text x="25" y="28" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="19" letter-spacing="-1.2" fill="#fff5df">RG</text></svg><div><small>FINANCE 360°</small><strong id="title">RG Intelligence</strong></div><button id="close" aria-label="Close guide">×</button></header>
 <main><section><small>WELCOME</small><h2>How can I help?</h2><p>Your guide to Rajesh Gautom’s professional portfolio.</p></section>
 <aside aria-label="Quick questions">
-<button>View Financial Modeling &amp; DCF Projects</button>
+<button>View the Wipro BBA project</button>
 <button>Summarize MBA &amp; ACCA Qualifications</button>
 <button>How to Contact Rajesh</button>
 </aside><div role="log" aria-live="polite" aria-relevant="additions"></div><div id="pending" hidden role="status"><span></span><i></i><i></i><i></i></div></main>
@@ -287,7 +287,11 @@ function clean(q){
  return q.normalize('NFKC').toLowerCase().replace(/[’']/g,'').replace(/\b[a-z]+\b/g,w=>Object.hasOwn(fixes,w)?fixes[w]:w.length>=5&&!words.includes(w)?words.find(x=>near(w,x))||w:w).replace(/\s+/g,' ').trim();
 }
 const groups={wipro:'peers sales ai method finding source scope access wipro',dcf:'dcf growth base limits',fpa:'fpa forecast',excel:'returns excel',fx:'hedge fx'};
+function onlyProject(){
+ return msg(tr('Rajesh completed one project, a mandatory BBA final-year study at GLA University. Wipro was the subject. TCS, Infosys and HCL Technologies were comparison companies.','राजेश ने GLA University में BBA के अंतिम वर्ष में एक अनिवार्य प्रोजेक्ट किया। मुख्य कंपनी Wipro थी। TCS, Infosys और HCL Technologies से उसकी तुलना की गई।','Rajesh ne GLA University mein sirf ek BBA final-year project kiya. Main company Wipro thi. TCS, Infosys aur HCL Technologies comparison ke liye the.'),['brief','wipro','cv']);
+}
 function record(key){
+ if(['dcf','fpa','forecast','growth','base','limits','returns','excel','hedge','fx','models','paints','projects'].includes(key))return onlyProject();
  topic=Object.keys(groups).find(k=>groups[k].split(' ').includes(key))||key;
  const data=answer(key);
  if(!data.lines.length)return {...unknown(),refs:[...data.refs,'contact']};
@@ -497,9 +501,9 @@ async function pdfIndex(bytes,india){
  requireData(/RAJESH GAUTOM/i.test(txt)&&/Education/i.test(txt));
  // Keep only recognised professional terms. Never copy raw resume lines into a response.
  const list=(part,terms)=>terms.filter(term=>part.toLowerCase().includes(term.toLowerCase()));
- const skills=txt.split(/Core Competencies|(?:Technical )?Skills/i).at(-1).split(/Key Projects|Selected Certif/i)[0];
+ const skills=txt.split(/Core Competencies|(?:Technical )?Skills/i).at(-1).split(/Academic Project|Key Projects|Selected Certif/i)[0];
  const cert=txt.split(/Selected Certifications/i)[1]||'';
- const work=(txt.split(/(?:Academic|Selected|Key) Projects/i)[1]||'').split(/(?:Technical )?Skills|Education/i)[0];
+ const work=(txt.split(/(?:Academic|Selected|Key) Projects?/i)[1]||'').split(/(?:Technical )?Skills|Education/i)[0];
  return {skills:list(skills,['Excel','Power BI','PivotTables','XLOOKUP','SUMIFS','DCF','NPV','IRR','three-statement modelling','capital budgeting','peer benchmarking','financial statement analysis','comparable company valuation','variance analysis','forecasting']),
  cert:list(cert,['Advance Excel Course','Power BI Crash Course','TDS Accounting and Taxation','Accounting & Taxation Course','Industrial Training Masterclass','Tally Prime']),
  work:list(work,['Wipro','Infosys DCF','FP&A','Capital Budgeting','USD/INR']).sort((a,b)=>work.indexOf(a)-work.indexOf(b)),
@@ -1005,7 +1009,7 @@ function conversation(raw,key){
    hello:tr('Hello! How can I help you explore Rajesh’s portfolio?','नमस्ते! राजेश के सार्वजनिक पोर्टफोलियो में आप क्या देखना चाहेंगे?','Namaste! Rajesh ke portfolio mein aap kya dekhna chahenge?'),
    well:tr('I’m here and ready to help. Would you like a quick tour of Rajesh’s work?','मैं यहाँ हूँ। क्या आप राजेश के काम का छोटा परिचय चाहेंगे?','Main yahin hoon. Rajesh ke kaam ka quick overview chahiye?'),
    identity:intro,
-   activity:tr('I’m here to help you explore Rajesh’s work. I can explain his Wipro comparison, walk you through the Infosys valuation or find a CV for your role.','मैं राजेश के काम को समझने में आपकी मदद कर रहा हूँ। मैं विप्रो की तुलना और इन्फोसिस का मूल्यांकन समझा सकता हूँ या सही सीवी दिखा सकता हूँ।','Main Rajesh ka kaam samajhne mein aapki help kar raha hoon. Wipro comparison, Infosys valuation ya role ke hisaab se CV dikha sakta hoon.'),
+   activity:tr('I’m here to help you explore Rajesh’s work. I can explain his Wipro comparison, explain the peer group or find a CV for your role.','मैं राजेश के काम को समझने में आपकी मदद कर रहा हूँ। मैं विप्रो की तुलना और इन्फोसिस का मूल्यांकन समझा सकता हूँ या सही सीवी दिखा सकता हूँ।','Main Rajesh ka kaam samajhne mein aapki help kar raha hoon. Wipro comparison, Infosys valuation ya role ke hisaab se CV dikha sakta hoon.'),
    help:tr('I can explain Rajesh’s projects, check his education or find a role-specific CV. Try asking “What did he find in the Wipro study?”','मैं राजेश की पढ़ाई, प्रोजेक्ट और सीवी के बारे में बता सकता हूँ। पूछिए “विप्रो की तुलना से क्या पता चला?”','Main Rajesh ki padhai, projects aur CV ke baare mein bata sakta hoon. Poochhiye “Wipro study mein kya mila?”'),
    method:tr('I match your question to public portfolio information and link to the relevant section. I don’t search the web.','मैं आपके सवाल से जुड़ी जानकारी सार्वजनिक पोर्टफोलियो में ढूँढता हूँ और उसका लिंक देता हूँ।','Main public portfolio mein aapke sawaal se judi information aur uska link dikhata hoon.'),
    thanks:tr('You’re welcome!','आपका स्वागत है!','Aapka swagat hai!')
@@ -1241,6 +1245,12 @@ function adapt(q,key){
 
 
 function render(q,key){
+ const single=!restricted.test(q)&&!(/lesson|book|interview|definition|meaning|matlab|what is (?:a |an )?(?:dcf|fp&a)|cv|resume|job description|certificate|salary|contact|phone/i.test(q))&&
+ (key==='wipro'||/how many projects|projects|internship|work experience|other project|academic project|प्रोजेक्ट|परियोजना|इंटर्नशिप|infosys|इंफोसिस|dcf|fp\s*&?\s*a\b|forecast|hedging|capital budgeting|asian paints|डीसीएफ/i.test(q)&&!/wipro.*(?:compared|peers|growth|sales|cagr|collection|margin|report|source|findings)/i.test(q));
+ if(single){
+ language=guideLanguage(q);activeDoc='';topic='wipro';last=['wipro'];thread=null;
+ return present([onlyProject()]);
+ }
  const {query,rows:social,identity}=conversation(q,key);
  const study=!restricted.test(query)&&/interview|इंटरव्यू/.test(query)&&/(?:question|q|प्रश्न)\s*#?\d|question[s]? (?:on|about)|\bwacc\b|on dcf|on npv/.test(query);
  const prior=thread;
@@ -1260,7 +1270,7 @@ function render(q,key){
   retain('term',guideResult,items,mode);
  }
  const direct=guideResult||social||portfolioIntent(query,key)||visitor(query,key)||hiring(query,key);
- const id=key||direct?'':study?'study':routeDoc(query);
+ const id=key||direct?'':study?'study':routeDoc(query);if(id==='sheet'||id==='plan')return present([onlyProject()]);
  if(id){$('section').hidden=$('aside').hidden=true;return readDocument(id,query)}
  activeDoc='';
  const rows=direct||recruiter(query,key)||contextual(query,key)||reply(query,key);
@@ -1270,6 +1280,10 @@ function render(q,key){
   else if((refs.includes('about')&&refs.includes('cv'))||key==='about')retain('profile',rows);
  }
  if(identity&&!social&&rows.some(r=>r.refs?.length))rows.unshift(msg(tr('I’m RG Intelligence, Rajesh’s portfolio guide.','मैं राजेश का पोर्टफोलियो गाइड RG Intelligence हूँ।','Main Rajesh ka portfolio guide RG Intelligence hoon.')));
+ return present(rows);
+}
+function present(rows){
+ if(rows.some(r=>r.lines.some(l=>/Infosys DCF|Infosys valuation|Infosys model|₹7 lakh|₹26.34|₹85.20|Infosys का DCF|Infosys ka DCF/i.test(l))))rows=[onlyProject()];
  $('section').hidden=$('aside').hidden=true;
  const box=document.createElement('article');
  box.lang=['en','hi','hi-Latn'][language];
@@ -1292,7 +1306,7 @@ function clear(){
  thread=null;recentTerms=[];topic='';misses=language=0;last=[];log.replaceChildren();input.value='';input.rows=1;busy=false;pending.hidden=true;syncSend();
  $('section').hidden=$('aside').hidden=false;main.scrollTop=0;
 }
-root.querySelectorAll('aside button').forEach((b,i)=>b.onclick=()=>{submitQuestion('', ['models','education','contact'][i]);input.focus()});
+root.querySelectorAll('aside button').forEach((b,i)=>b.onclick=()=>{submitQuestion('', ['wipro','education','contact'][i]);input.focus()});
 input.oninput=()=>{syncSend();input.rows=1;input.rows=Math.min(4,Math.max(1,Math.round((input.scrollHeight-16)/22)))};
 input.onkeydown=e=>{
  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}
